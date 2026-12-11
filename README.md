@@ -52,6 +52,7 @@ pnpm run format:check
 pnpm run typecheck
 pnpm run test
 pnpm run test:browser-matrix   # browser-specific policy regression tests
+pnpm run test:gpu-harness      # hardware baseline harness logic (no GPU required)
 # toolchain + build + typecheck + tests + package verification in one command
 pnpm run check
 ```
