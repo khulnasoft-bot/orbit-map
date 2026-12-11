@@ -444,10 +444,13 @@ async function runWithPlaywrightPackage(targetUrl) {
           )
         : { diffRatio: 0, updated: false };
 
-    await page.getByRole('button', { name: /Dhaka POP/ }).click();
-    await page.waitForSelector('.details-card svg.recharts-surface');
-    const bars = await page.locator('.details-card svg .recharts-bar-rectangle').count();
-    assert.equal(bars, 2);
+    // On emulated devices the sidebar starts closed; runDeviceTouchChecks opens it and taps the feature.
+    if (!deviceProfile) {
+      await page.getByRole('button', { name: /Dhaka POP/ }).click();
+      await page.waitForSelector('.details-card svg.recharts-surface');
+      const bars = await page.locator('.details-card svg .recharts-bar-rectangle').count();
+      assert.equal(bars, 2);
+    }
 
     const recovery = await page.evaluate(async () => {
       const c = document.querySelector('canvas.orbit-map-canvas');
