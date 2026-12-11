@@ -1,0 +1,10 @@
+{
+  "id": "orbit-map.synthetic-network",
+  "version": "0.1.0",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "sourceUrls": [],
+  "license": "CC0-1.0",
+  "attribution": "Synthetic data generated for the OrbitMap demo; no real network is represented.",
+  "dataKind": "synthetic"
+}

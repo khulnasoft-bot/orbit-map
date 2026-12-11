@@ -1,0 +1,40 @@
+{
+  "name": "orbit-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reusable 3D geospatial visualization engine and network atlas application",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "predev": "npm run build:packages",
+    "dev": "npm run dev --workspace=apps/network-atlas",
+    "lint": "npm run typecheck",
+    "build:packages": "npm run build -w packages/core -w packages/geo -w packages/themes -w packages/data -w packages/export && npm run build -w packages/controls -w packages/layers -w packages/renderer-three && npm run build -w packages/elements -w packages/network -w packages/react",
+    "build": "npm run build:packages && npm run build -w apps/network-atlas",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "clean": "npm run clean --workspaces --if-present && node ./scripts/clean.mjs",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@changesets/cli": "^2.29.7"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "trustedDependencies": ["esbuild"]
+}

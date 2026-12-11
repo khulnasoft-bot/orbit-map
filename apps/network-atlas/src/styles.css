@@ -1,0 +1,55 @@
+:root { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif; color: #e5edf5; background: #030712; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+button, input { font: inherit; }
+.app-shell { height: 100%; display: flex; flex-direction: column; background: #030712; }
+.topbar { height: 66px; flex: 0 0 66px; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-bottom: 1px solid rgba(143,176,205,.15); background: rgba(7,17,29,.94); z-index: 2; }
+.brand-mark { height: 34px; width: 34px; border: 1px solid #36b8df; color: #7be2ff; display: grid; place-items: center; border-radius: 10px; font-weight: 800; }
+.brand-title { font-weight: 800; letter-spacing: .16em; font-size: 12px; }
+.brand-subtitle, .eyebrow, .section-heading { font-family: 'DM Mono', monospace; letter-spacing: .12em; font-size: 9px; color: #6e8ba2; }
+.brand-subtitle { margin-top: 3px; }
+.topbar-spacer { flex: 1; }
+.status-indicator { height: 7px; width: 7px; border-radius: 50%; background: #48d6a0; box-shadow: 0 0 12px #48d6a0; }
+.top-status { color: #8da6ba; font-size: 11px; }
+.reset-button { border: 1px solid #29465c; background: #0c1a29; color: #b9cfdf; border-radius: 7px; padding: 8px 12px; font-size: 11px; cursor: pointer; }
+.reset-button:hover { border-color: #3c9fbe; }
+.workspace { min-height: 0; flex: 1; display: flex; }
+.sidebar { width: 284px; flex: 0 0 284px; padding: 26px 20px 16px; display: flex; flex-direction: column; border-right: 1px solid rgba(143,176,205,.15); background: #07111d; z-index: 1; }
+.sidebar h1 { font-size: 17px; margin: 8px 0 5px; letter-spacing: -.03em; }
+.muted { color: #7992a8; font-size: 11px; line-height: 1.7; margin: 0; }
+.panel-section { border-top: 1px solid rgba(143,176,205,.13); margin-top: 23px; padding-top: 16px; }
+.section-heading { margin-bottom: 14px; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; min-height: 34px; color: #b7c9d8; font-size: 11px; cursor: pointer; }
+.toggle-row span, .legend-row { display: flex; align-items: center; gap: 9px; }
+.toggle-row input { accent-color: #36b8df; }
+.legend-row { color: #8ea7bb; font-size: 10px; margin: 12px 0; }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.node-dot { background: #70e1ff; box-shadow: 0 0 9px #70e1ff; }
+.dc-dot { background: #a78bfa; }
+.landing-dot { background: #f9bd65; }
+.legend-line { width: 16px; height: 2px; background: #31bde8; display: inline-block; }
+.dataset-card { padding: 16px 12px; border: 1px solid rgba(83,142,175,.24); border-radius: 9px; background: rgba(16,43,61,.35); }
+.dataset-card .section-heading { margin-bottom: 9px; }
+.dataset-card strong { font-size: 11px; }
+.dataset-card p { font-size: 10px; color: #7894a9; margin: 7px 0; }
+.synthetic-pill { color: #62d7ac; border: 1px solid rgba(72,214,160,.32); border-radius: 4px; padding: 4px 6px; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; display: inline-block; margin-top: 5px; }
+.dataset-card .tiny-muted { font-size: 9px; line-height: 1.5; margin-top: 10px; }
+.sidebar-footer { margin-top: auto; padding-top: 16px; color: #526b7f; font-size: 9px; line-height: 1.6; }
+.map-stage { flex: 1; min-width: 0; position: relative; background: radial-gradient(ellipse at 50% 45%, #0a2032 0%, #030712 68%); }
+.map-host { position: absolute; inset: 0; }
+.orbit-map-canvas { display: block; width: 100%; height: 100%; outline: none; }
+.map-hint, .map-coordinates { position: absolute; pointer-events: none; color: #6f8da4; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .07em; background: rgba(3,7,18,.65); border: 1px solid rgba(105,155,185,.15); border-radius: 5px; padding: 7px 9px; }
+.map-hint { left: 18px; bottom: 18px; }
+.map-coordinates { right: 18px; bottom: 18px; }
+@media (max-width: 760px) {
+  .sidebar { width: 220px; flex-basis: 220px; padding: 18px 13px 12px; }
+  .topbar { padding: 0 12px; }
+  .top-status { display: none; }
+}
+@media (max-width: 560px) {
+  .workspace { position: relative; }
+  .sidebar { position: absolute; left: 10px; top: 10px; bottom: 10px; width: 205px; flex-basis: auto; max-height: calc(100% - 20px); border: 1px solid rgba(143,176,205,.2); border-radius: 10px; background: rgba(7,17,29,.93); backdrop-filter: blur(12px); }
+  .map-stage { width: 100%; }
+  .map-hint { left: auto; right: 12px; bottom: 12px; }
+  .map-coordinates { display: none; }
+}

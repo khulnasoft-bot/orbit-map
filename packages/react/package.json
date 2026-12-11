@@ -1,0 +1,42 @@
+{
+  "name": "@orbit-map/react",
+  "version": "0.1.0",
+  "description": "Optional React component integration for OrbitMap",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist',{recursive:true,force:true}))\""
+  },
+  "dependencies": {
+    "@orbit-map/core": "*",
+    "@orbit-map/renderer-three": "*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "three": "^0.187.0",
+    "@types/three": "^0.187.0"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "@types/react": "^19.2.0",
+    "three": "^0.187.0",
+    "@types/three": "^0.187.0"
+  }
+}
