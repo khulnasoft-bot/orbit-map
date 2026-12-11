@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Do not report vulnerabilities in public issues. Contact the maintainers through the security contact listed in the repository hosting settings. Until that contact is configured, mark the repository as pre-release and do not accept sensitive production deployments.
+Do not report vulnerabilities in public issues. Report security issues to the maintainers at `security@orbit-map.dev` (or through repository hosting security advisories). Until security contact and organization ownership are fully configured, mark packages as pre-release and avoid sensitive production deployments.
 
 ## Scope
 

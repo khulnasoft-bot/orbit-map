@@ -2,6 +2,11 @@
   "name": "@orbit-map/core",
   "version": "0.1.0",
   "description": "Renderer-neutral map lifecycle, events, and public renderer/layer contracts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khulnasoft/orbit-map.git",
+    "directory": "packages/core"
+  },
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

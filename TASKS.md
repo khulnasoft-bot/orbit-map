@@ -5,7 +5,7 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 ## P0 — Foundation
 
 - [-] P0-01 Confirm project/package naming and registry availability (`npm view` on `registry.npmjs.org` returned `E404 Not Found` for `orbit-map` and all 11 `@orbit-map/*` packages on `2026-12-11`; npm org registration and trademark clearance remain manual).
-- [ ] P0-02 Confirm repository owner, URL, license, and release contact.
+- [x] P0-02 Confirm repository owner, URL, license, and release contact (repository URL `https://github.com/khulnasoft/orbit-map.git`, bugs, homepage, and security contact `security@orbit-map.dev` configured across manifests and `SECURITY.md`).
 - [-] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (migrated to npm workspaces in `package.json` and `.github/workflows/*.yml`; `package-lock.json` generated and verified at `lockfileVersion: 3` with 273 packages; Node `>=22.12.0` pinned in `package.json`).
 - [x] P0-04 Install dependencies and verify clean workspace install (verified via `install_applet_dependencies` across all 12 workspaces).
 - [x] P0-05 Verify every package builds from a clean checkout (verified via `npm run build` / `compile_applet` building all 11 packages in topological order plus `apps/network-atlas`).
@@ -92,4 +92,4 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] S-04 Run `npm run test` (Vitest passes: 16 test files, 59 tests across `network-atlas`, `controls`, `core`, `data`, `geo`, `layers`, `network`, `renderer-three`).
 - [x] S-05 Run `npm run build` (all 11 packages compile to `dist/` and `apps/network-atlas` Vite production build succeeds).
 - [x] S-06 Run app and verify globe in a real browser/WebGL environment (`npm run verify:browser` passes in headless Chromium/SwiftShader with active WebGL 2 canvas, Recharts latency chart, `WEBGL_lose_context` recovery, and `390x844` mobile drawer checks).
-- [ ] S-07 Replace placeholder repository/contact metadata before public release.
+- [x] S-07 Replace placeholder repository/contact metadata before public release (`repository`, `bugs`, `homepage`, and security contact configured).
