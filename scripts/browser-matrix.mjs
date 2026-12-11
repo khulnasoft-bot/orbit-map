@@ -15,12 +15,29 @@ export function assertSupportedBrowser(browser) {
   }
 }
 
-export function browserLaunchOptions(browser) {
+export function browserLaunchOptions(
+  browser,
+  { platform = process.platform, hasDisplay = Boolean(process.env.DISPLAY) } = {},
+) {
   assertSupportedBrowser(browser);
-  // Chromium needs software WebGL in headless CI; Firefox and WebKit use their native WebGL stacks.
-  return browser === 'chromium'
-    ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] }
-    : {};
+  // Chromium needs software WebGL in headless CI.
+  if (browser === 'chromium') {
+    return { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] };
+  }
+  // Headless Firefox on Linux refuses WebGL contexts; headed Firefox under Xvfb gets Mesa's llvmpipe.
+  if (browser === 'firefox' && platform === 'linux' && hasDisplay) {
+    return { headless: false };
+  }
+  return {};
+}
+
+export function allowedConsoleErrors(browser) {
+  assertSupportedBrowser(browser);
+  // WebKit logs this WebGL warning when a context is deliberately lost and restored by the e2e check.
+  // Keep the pattern exact so unrelated WebGL errors still fail the matrix.
+  return browser === 'webkit'
+    ? [/^WebGL: INVALID_OPERATION: delete: object does not belong to this context$/]
+    : [];
 }
 
 export function usesPixelBaseline(browser) {

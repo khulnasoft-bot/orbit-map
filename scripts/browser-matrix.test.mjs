@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   SUPPORTED_BROWSERS,
+  allowedConsoleErrors,
   assertSupportedBrowser,
   browserLaunchOptions,
   isSupportedBrowser,
@@ -21,15 +22,40 @@ describe('browser matrix policy', () => {
     assert.throws(() => assertSupportedBrowser('safari'), /Unsupported browser/);
   });
 
-  it('uses software WebGL only for Chromium', () => {
+  it('uses software WebGL only for headless Chromium', () => {
     assert.deepEqual(browserLaunchOptions('chromium').args, [
       '--use-gl=angle',
       '--use-angle=swiftshader',
       '--enable-webgl',
     ]);
-    assert.deepEqual(browserLaunchOptions('firefox'), {});
+    assert.deepEqual(browserLaunchOptions('firefox', { platform: 'linux', hasDisplay: false }), {});
     assert.deepEqual(browserLaunchOptions('webkit'), {});
     assert.throws(() => browserLaunchOptions('safari'), /Unsupported browser/);
+  });
+
+  it('launches Firefox headed only on Linux with a display', () => {
+    assert.deepEqual(browserLaunchOptions('firefox', { platform: 'linux', hasDisplay: true }), {
+      headless: false,
+    });
+    assert.deepEqual(browserLaunchOptions('firefox', { platform: 'darwin', hasDisplay: true }), {});
+    assert.deepEqual(
+      browserLaunchOptions('chromium', { platform: 'linux', hasDisplay: true }).args,
+      ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'],
+    );
+  });
+
+  it('allows only the exact WebKit context-loss console warning', () => {
+    assert.deepEqual(allowedConsoleErrors('chromium'), []);
+    assert.deepEqual(allowedConsoleErrors('firefox'), []);
+    const webkitAllowlist = allowedConsoleErrors('webkit');
+    assert.equal(webkitAllowlist.length, 1);
+    assert.ok(
+      webkitAllowlist[0].test(
+        'WebGL: INVALID_OPERATION: delete: object does not belong to this context',
+      ),
+    );
+    assert.equal(webkitAllowlist[0].test('WebGL: another unrelated error'), false);
+    assert.throws(() => allowedConsoleErrors('safari'), /Unsupported browser/);
   });
 
   it('compares pixels only against the Chromium baseline', () => {

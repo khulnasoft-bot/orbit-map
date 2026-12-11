@@ -5,6 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 import {
+  allowedConsoleErrors,
   assertSupportedBrowser,
   browserLaunchOptions,
   selectBrowserMode,
@@ -389,7 +390,11 @@ async function runWithPlaywrightPackage(targetUrl) {
     assert.equal(mobile.expanded, 'true');
     assert.equal(mobile.sidebarOpen, true);
     assert.deepEqual(pageErrors, []);
-    assert.deepEqual(consoleErrors, []);
+    const expectedConsoleErrors = allowedConsoleErrors(targetBrowser);
+    const unexpectedConsoleErrors = consoleErrors.filter(
+      (message) => !expectedConsoleErrors.some((pattern) => pattern.test(message.trim())),
+    );
+    assert.deepEqual(unexpectedConsoleErrors, []);
     return visual;
   } finally {
     await browser.close();
