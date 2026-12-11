@@ -25,10 +25,10 @@
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist',{recursive:true,force:true}))\""
   },
   "dependencies": {
-    "@orbit-map/controls": "*",
-    "@orbit-map/core": "*",
-    "@orbit-map/geo": "*",
-    "@orbit-map/layers": "*"
+    "@orbit-map/controls": "workspace:*",
+    "@orbit-map/core": "workspace:*",
+    "@orbit-map/geo": "workspace:*",
+    "@orbit-map/layers": "workspace:*"
   },
   "peerDependencies": {
     "three": "^0.187.0",

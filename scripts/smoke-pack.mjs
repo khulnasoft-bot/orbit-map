@@ -37,15 +37,22 @@ try {
 
   for (const dirName of pkgDirs) {
     const pkgPath = path.join(packagesDir, dirName);
-    const raw = execFileSync('npm', ['pack', '--pack-destination', packDir], {
+    const raw = execFileSync('pnpm', ['pack', '--pack-destination', packDir], {
       cwd: pkgPath,
       encoding: 'utf8',
     }).trim();
-    const tarballName = raw.split('\n').pop()?.trim();
-    if (!tarballName) {
-      throw new Error(`npm pack did not output a tarball name for packages/${dirName}`);
+    // pnpm pack prints an absolute tarball path; npm pack prints only the filename.
+    const tarballOutput = raw
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .pop();
+    if (!tarballOutput) {
+      throw new Error(`pnpm pack did not output a tarball path for packages/${dirName}`);
     }
-    const tarballPath = path.join(packDir, tarballName);
+    const tarballPath = path.isAbsolute(tarballOutput)
+      ? tarballOutput
+      : path.join(packDir, tarballOutput);
     if (!fs.existsSync(tarballPath) || fs.statSync(tarballPath).size === 0) {
       throw new Error(`Missing or empty packed tarball for packages/${dirName}`);
     }

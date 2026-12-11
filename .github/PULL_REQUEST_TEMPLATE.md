@@ -8,9 +8,10 @@
 
 ## Validation
 
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test`
-- [ ] `pnpm build`
+- [ ] `pnpm run verify:toolchain`
+- [ ] `pnpm run typecheck`
+- [ ] `pnpm run test`
+- [ ] `pnpm run build`
 - [ ] Docs / changelog updated
 
 ## Risks and follow-up

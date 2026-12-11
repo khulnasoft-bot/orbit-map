@@ -2,7 +2,7 @@
 
 ## Included in this scaffold
 
-- pnpm/Turborepo monorepo and TypeScript package manifests.
+- pnpm workspaces/Turborepo monorepo and TypeScript package manifests.
 - `AGENTS.md`, `PLAN.md`, `TASKS.md`, `IMPLEMENTATION_PROMPT.md`, contribution/security/release guidance.
 - Renderer-neutral core map lifecycle, event and layer contracts.
 - Geographic coordinate validation/conversion, spherical distance and great-circle sampling.
@@ -14,9 +14,12 @@
 - Synthetic network-atlas application and demo fixture.
 - Vitest test files, GitHub CI/release workflow templates, issue/PR templates, and ADRs.
 
+## Added after scaffold
+
+- Pinned Node 22.12.0 / pnpm 10.34.9 toolchain (`.nvmrc`, `.npmrc`, `engines`, `packageManager`, `pnpm-workspace.yaml`), a committed `pnpm-lock.yaml`, and `pnpm run verify:toolchain` (`TASKS.md` P0-03).
+
 ## Not yet implemented (planned work, not hidden gaps)
 
-- A generated `pnpm-lock.yaml`; generate it with `pnpm install` and commit it before switching CI to frozen installs.
 - A full real-world land/terrain texture and country-boundary renderer.
 - Camera fly-to/fit-bounds public methods, feature picking and search UI.
 - Polygon, label/decluttering, ring, particle and heatmap layers.
@@ -36,4 +39,4 @@
 
 ## Not performed
 
-- `pnpm install`, Vitest test execution, real dependency build, Vite production build, browser/WebGL run, Playwright, and package publishing. Corepack could not download pnpm from the npm registry in the scaffold environment. Run these checks after installing dependencies in a network-enabled environment.
+- Vitest test execution, real dependency build, Vite production build, browser/WebGL run, Playwright, and package publishing were not performed in the scaffold environment. They were later checked with the pinned Node/pnpm toolchain as recorded in `TASKS.md`.

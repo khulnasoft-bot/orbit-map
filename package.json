@@ -15,22 +15,24 @@
   "engines": {
     "node": ">=22.12.0"
   },
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
-    "dev": "npm run dev --workspace=apps/network-atlas",
-    "lint": "npm run typecheck",
-    "build:packages": "npm run build -w packages/core -w packages/geo -w packages/themes -w packages/data -w packages/export && npm run build -w packages/controls -w packages/layers && npm run build -w packages/renderer-three && npm run build -w packages/elements -w packages/network -w packages/react",
-    "build": "npm run build:packages && npm run build -w apps/network-atlas",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "dev": "pnpm --filter @orbit-map/network-atlas dev",
+    "lint": "pnpm run typecheck",
+    "build:packages": "pnpm --filter './packages/*' build",
+    "build": "pnpm run build:packages && pnpm --filter @orbit-map/network-atlas build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run test && npm run build && npm run verify:packages",
+    "check": "pnpm run verify:toolchain && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run verify:packages",
+    "verify:toolchain": "node ./scripts/verify-toolchain.mjs",
     "verify:packages": "node ./scripts/verify-packages.mjs",
     "verify:browser": "node ./scripts/verify-browser.mjs",
     "smoke:pack": "node ./scripts/smoke-pack.mjs",
     "benchmark": "node ./scripts/benchmark.mjs",
-    "clean": "npm run clean --workspaces --if-present && node ./scripts/clean.mjs",
+    "clean": "pnpm -r --if-present clean && node ./scripts/clean.mjs",
     "changeset": "changeset"
   },
   "devDependencies": {
@@ -43,10 +45,6 @@
     "vitest": "^5.1.2",
     "@changesets/cli": "^2.29.7"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "trustedDependencies": [
     "esbuild"
   ],
