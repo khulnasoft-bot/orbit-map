@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 
 import {
   allowedConsoleErrors,
+  assertDeviceBrowserMatches,
   assertSupportedBrowser,
   browserLaunchOptions,
+  resolveDeviceProfile,
   selectBrowserMode,
   usesPixelBaseline,
 } from './browser-matrix.mjs';
@@ -28,6 +30,9 @@ function parseArg(prefix) {
 
 const targetBrowser = parseArg('--browser=') ?? process.env.ORBIT_BROWSER ?? 'chromium';
 assertSupportedBrowser(targetBrowser);
+const deviceSlug = parseArg('--device=');
+const deviceProfile = deviceSlug ? resolveDeviceProfile(deviceSlug) : null;
+if (deviceProfile) assertDeviceBrowserMatches(deviceProfile, targetBrowser);
 const updateBaseline = process.argv.includes('--update-baseline');
 const explicitUrl = parseArg('--url=');
 
@@ -309,6 +314,90 @@ async function runWithPlaywrightCli(targetUrl) {
   }
 }
 
+async function runDeviceTouchChecks(page, profile) {
+  const label = profile.device;
+  const initial = await page.evaluate(() => ({
+    maxTouchPoints: navigator.maxTouchPoints,
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  // WebKit does not expose navigator.maxTouchPoints under emulation; either signal is sufficient.
+  assert.ok(
+    initial.maxTouchPoints > 0 || initial.coarsePointer,
+    `${label}: expected touch support (${JSON.stringify(initial)})`,
+  );
+  assert.ok(initial.innerWidth > 0 && initial.innerHeight > 0, `${label}: expected a viewport`);
+  assert.ok(
+    initial.scrollWidth <= initial.innerWidth,
+    `${label}: horizontal overflow ${initial.scrollWidth} > ${initial.innerWidth}`,
+  );
+
+  await page.locator('.mobile-menu-toggle').tap();
+  const opened = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    expanded: document.querySelector('.mobile-menu-toggle')?.getAttribute('aria-expanded'),
+    sidebarOpen:
+      document.getElementById('atlas-sidebar')?.classList.contains('is-mobile-open') ?? false,
+  }));
+  assert.equal(opened.expanded, 'true', `${label}: controls drawer did not open on tap`);
+  assert.equal(opened.sidebarOpen, true, `${label}: controls drawer is not visible`);
+  assert.ok(
+    opened.scrollWidth <= opened.innerWidth,
+    `${label}: horizontal overflow with drawer open ${opened.scrollWidth} > ${opened.innerWidth}`,
+  );
+
+  await page.getByLabel('Light theme').tap();
+  const themeClass = await page.locator('main.app-shell').getAttribute('class');
+  assert.match(themeClass ?? '', /theme-light/, `${label}: theme toggle did not respond to tap`);
+
+  await page.getByRole('button', { name: /Dhaka POP/ }).tap();
+  await page.waitForSelector('.details-card svg.recharts-surface');
+  const bars = await page.locator('.details-card svg .recharts-bar-rectangle').count();
+  assert.equal(bars, 2, `${label}: expected 2 connected peer latency bars after tap`);
+
+  const canvasBox = await page.locator('canvas.orbit-map-canvas').boundingBox();
+  assert.ok(canvasBox, `${label}: missing globe canvas`);
+  await page.touchscreen.tap(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
+  const afterCanvasTap = await page.evaluate(async () => {
+    const canvas = document.querySelector('canvas.orbit-map-canvas');
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return {
+      status: document.querySelector('.top-status')?.textContent ?? '',
+      touchAction: getComputedStyle(canvas).touchAction,
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+  assert.match(afterCanvasTap.status, /^Ready/, `${label}: canvas tap left the map in a bad state`);
+  assert.equal(
+    afterCanvasTap.touchAction,
+    'none',
+    `${label}: expected touch-action: none on canvas`,
+  );
+  assert.ok(
+    afterCanvasTap.scrollWidth <= afterCanvasTap.innerWidth,
+    `${label}: horizontal overflow after canvas tap`,
+  );
+
+  await page.locator('.mobile-menu-toggle').tap();
+  const closed = await page.evaluate(() => ({
+    expanded: document.querySelector('.mobile-menu-toggle')?.getAttribute('aria-expanded'),
+    sidebarOpen:
+      document.getElementById('atlas-sidebar')?.classList.contains('is-mobile-open') ?? false,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  assert.equal(closed.expanded, 'false', `${label}: controls drawer did not close on tap`);
+  assert.equal(closed.sidebarOpen, false, `${label}: controls drawer remains visible`);
+  assert.ok(
+    closed.scrollWidth <= closed.innerWidth,
+    `${label}: horizontal overflow with drawer closed`,
+  );
+}
+
 async function runWithPlaywrightPackage(targetUrl) {
   const pw = await import('playwright');
   const launcher = pw[targetBrowser];
@@ -319,7 +408,11 @@ async function runWithPlaywrightPackage(targetUrl) {
   const pageErrors = [];
   const consoleErrors = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const descriptor = deviceProfile ? pw.devices?.[deviceProfile.device] : undefined;
+    if (deviceProfile && !descriptor) {
+      throw new Error(`Playwright does not provide a '${deviceProfile.device}' device descriptor.`);
+    }
+    const page = await browser.newPage(descriptor ?? { viewport: { width: 1280, height: 800 } });
     page.on('pageerror', (err) => pageErrors.push(err.message));
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -346,17 +439,21 @@ async function runWithPlaywrightPackage(targetUrl) {
     assert.ok(canvasInfo.dataUrl.length > 10000);
     assert.match(canvasInfo.status, /^Ready/);
 
-    const visual = usesPixelBaseline(targetBrowser)
-      ? await saveOrVerifyCanvasBaseline(
-          (script) => page.evaluate(`(${script})()`),
-          canvasInfo.dataUrl,
-        )
-      : { diffRatio: 0, updated: false };
+    const visual =
+      usesPixelBaseline(targetBrowser) && !deviceProfile
+        ? await saveOrVerifyCanvasBaseline(
+            (script) => page.evaluate(`(${script})()`),
+            canvasInfo.dataUrl,
+          )
+        : { diffRatio: 0, updated: false };
 
-    await page.getByRole('button', { name: /Dhaka POP/ }).click();
-    await page.waitForSelector('.details-card svg.recharts-surface');
-    const bars = await page.locator('.details-card svg .recharts-bar-rectangle').count();
-    assert.equal(bars, 2);
+    // On emulated devices the sidebar starts closed; runDeviceTouchChecks opens it and taps the feature.
+    if (!deviceProfile) {
+      await page.getByRole('button', { name: /Dhaka POP/ }).click();
+      await page.waitForSelector('.details-card svg.recharts-surface');
+      const bars = await page.locator('.details-card svg .recharts-bar-rectangle').count();
+      assert.equal(bars, 2);
+    }
 
     const recovery = await page.evaluate(async () => {
       const c = document.querySelector('canvas.orbit-map-canvas');
@@ -377,18 +474,22 @@ async function runWithPlaywrightPackage(targetUrl) {
       assert.equal(recovery.restoredAlive, true);
     }
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('.mobile-menu-toggle').click();
-    const mobile = await page.evaluate(() => ({
-      innerWidth: window.innerWidth,
-      scrollWidth: document.documentElement.scrollWidth,
-      expanded: document.querySelector('.mobile-menu-toggle')?.getAttribute('aria-expanded'),
-      sidebarOpen:
-        document.getElementById('atlas-sidebar')?.classList.contains('is-mobile-open') ?? false,
-    }));
-    assert.ok(mobile.scrollWidth <= mobile.innerWidth);
-    assert.equal(mobile.expanded, 'true');
-    assert.equal(mobile.sidebarOpen, true);
+    if (deviceProfile) {
+      await runDeviceTouchChecks(page, deviceProfile);
+    } else {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.mobile-menu-toggle').click();
+      const mobile = await page.evaluate(() => ({
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        expanded: document.querySelector('.mobile-menu-toggle')?.getAttribute('aria-expanded'),
+        sidebarOpen:
+          document.getElementById('atlas-sidebar')?.classList.contains('is-mobile-open') ?? false,
+      }));
+      assert.ok(mobile.scrollWidth <= mobile.innerWidth);
+      assert.equal(mobile.expanded, 'true');
+      assert.equal(mobile.sidebarOpen, true);
+    }
     assert.deepEqual(pageErrors, []);
     const expectedConsoleErrors = allowedConsoleErrors(targetBrowser);
     const unexpectedConsoleErrors = consoleErrors.filter(
@@ -424,8 +525,9 @@ try {
       ? await runWithPlaywrightPackage(targetUrl)
       : await runWithPlaywrightCli(targetUrl);
 
+  const profileLabel = deviceProfile ? ` ${deviceProfile.device} (emulated device profile)` : '';
   console.log(
-    `Browser WebGL, pixel baseline (${(visual.diffRatio * 100).toFixed(2)}% diff), Recharts chart, context recovery, and mobile checks passed on ${targetBrowser} for ${targetUrl}.`,
+    `Browser WebGL, pixel baseline (${(visual.diffRatio * 100).toFixed(2)}% diff), Recharts chart, context recovery, and mobile checks passed on ${targetBrowser}${profileLabel} for ${targetUrl}.`,
   );
 } finally {
   server?.stop();

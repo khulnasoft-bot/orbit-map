@@ -3,6 +3,30 @@
 
 export const SUPPORTED_BROWSERS = ['chromium', 'firefox', 'webkit'];
 
+// Emulated device profiles stand in for physical devices; they do not replace hardware validation.
+export const DEVICE_PROFILES = {
+  'iphone-15': { device: 'iPhone 15', browser: 'webkit', platform: 'darwin' },
+  'pixel-7': { device: 'Pixel 7', browser: 'chromium', platform: 'linux' },
+};
+
+export function resolveDeviceProfile(slug) {
+  const profile = DEVICE_PROFILES[slug];
+  if (!profile) {
+    throw new Error(
+      `Unknown device profile '${String(slug)}'. Expected one of ${Object.keys(DEVICE_PROFILES).join(', ')}.`,
+    );
+  }
+  return profile;
+}
+
+export function assertDeviceBrowserMatches(profile, browser) {
+  if (profile.browser !== browser) {
+    throw new Error(
+      `Device profile '${profile.device}' requires ${profile.browser}, received ${browser}.`,
+    );
+  }
+}
+
 export function isSupportedBrowser(browser) {
   return SUPPORTED_BROWSERS.includes(browser);
 }

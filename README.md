@@ -56,7 +56,7 @@ pnpm run test:browser-matrix   # browser-specific policy regression tests
 pnpm run check
 ```
 
-The CI `browser-e2e` matrix runs the full browser verification on Chromium, Firefox, and WebKit; `workflow_dispatch` can re-run that matrix on demand.
+The CI `browser-e2e` matrix runs the full browser verification on Chromium, Firefox, WebKit, and emulated iPhone 15 / Pixel 7 device profiles; `workflow_dispatch` can re-run that matrix on demand. Device coverage and the remaining physical-hardware validation gap are documented in [docs/responsive-mobile-testing.md](./docs/responsive-mobile-testing.md).
 
 ## Package map
 

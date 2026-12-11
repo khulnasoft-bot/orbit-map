@@ -5,6 +5,7 @@ All notable changes to OrbitMap will be documented here.
 ## Unreleased
 
 - Initial monorepo scaffold.
+- Added emulated iOS/Android touch verification to the CI browser matrix (`devices['iPhone 15']` on WebKit and `devices['Pixel 7']` on Chromium), covering drawer taps, theme toggle, feature selection, canvas touch state, and zero overflow; documented tested profiles and the remaining physical-device validation gap in `docs/responsive-mobile-testing.md`.
 - Completed the CI browser matrix: build now runs before typecheck/tests on clean checkouts, Firefox runs under Xvfb for software WebGL, WebKit's exact context-loss console warning is explicitly allowlisted, and browser-specific policy regression tests (`pnpm run test:browser-matrix`) cover all three engines. CI run `48714635928` passed Chromium, Firefox, and WebKit.
 - Migrated the workspace from npm to pnpm: pinned Node `22.12.0` (`.nvmrc`, `engines.node >=22.12.0`) and pnpm `10.34.9` (`packageManager`, Corepack, `.npmrc` `engine-strict`), `pnpm-workspace.yaml` with `workspace:*` internal deps, a committed `pnpm-lock.yaml`, CI using `pnpm install --frozen-lockfile`, and a deterministic `pnpm run verify:toolchain` check; stale `package-lock.json` and `bun.lock` removed.
 - Core map lifecycle, `bindEvents` renderer hook, capability metadata, and typed renderer/layer contracts.
