@@ -42,7 +42,7 @@ pnpm run measure:gpu -- --browser=chromium --scenario=demo --duration-ms=10000 -
 
 Other flags: `--browser=firefox|webkit`, `--url=<served app>`, `--profile=<name>`, `--scenario=<label>`, `--duration-ms=<positive number>`. Harness logic is covered by `pnpm run test:gpu-harness`.
 
-**Status:** no physical hardware GPU was available in the agent or CI environment on 2026-12-11. CI runs a `gpu-harness-smoke` job with headless Chromium/SwiftShader to verify the instrumentation only; those numbers are software-rasterized and must not be reported as hardware results. P7-02 remains open until the table below is filled from a real device.
+**Status:** no physical hardware GPU was available in the agent or CI environment on 2026-12-11. CI run `48718306318` passed the `gpu-harness-smoke` job with headless Chromium/SwiftShader (41 frame samples, p50 `16.70 ms`, p95 `50.00 ms`, JS heap `10.11 MB`) to verify the instrumentation only; those numbers are software-rasterized and must not be reported as hardware results. P7-02 remains open until the table below is filled from a real device.
 
 ### Hardware results table (fill after running on representative hardware)
 
