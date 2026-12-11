@@ -42,6 +42,8 @@ export function parseArgs(argv) {
     headed: false,
   };
   for (const token of argv) {
+    // pnpm run <script> -- <args> passes the separator through to the script.
+    if (token === '--') continue;
     if (token === '--headed') {
       args.headed = true;
       continue;

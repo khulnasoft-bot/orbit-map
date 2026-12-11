@@ -49,6 +49,10 @@ describe('GPU baseline harness', () => {
     assert.equal(parsed.durationMs, 2500);
     assert.equal(parsed.output, '/tmp/report.json');
     assert.equal(parsed.headed, true);
+    assert.deepEqual(parseArgs(['--', '--browser=webkit']), {
+      ...defaults,
+      browser: 'webkit',
+    });
 
     assert.throws(() => parseArgs(['--browser=safari']), /Unsupported browser/);
     assert.throws(() => parseArgs(['--duration-ms=0']), /positive number/);
