@@ -18,14 +18,14 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10.34.9
-      - run: pnpm install --no-frozen-lockfile
-      - run: pnpm build
+          cache: npm
+      - run: npm install
+      - run: npm run build
+      - run: npm run verify:packages
       - uses: changesets/action@v1
         with:
-          publish: pnpm changeset publish
+          publish: npx changeset publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

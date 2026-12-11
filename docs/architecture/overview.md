@@ -22,7 +22,7 @@ OrbitMap is a layered TypeScript monorepo. Domain models and geographic math are
 
 ## Coordinate conventions
 
-Public `GeoPosition` fields are decimal degrees: latitude north-positive, longitude east-positive. `altitude` is meters above the modeled surface. `geoToVector3` maps positions to a unit sphere; render radius and altitude scaling are renderer configuration, not domain units. Spherical geodesic functions approximate the Earth with a documented mean radius; use an ellipsoidal geodesic library for survey-grade calculations.
+Public `GeoPosition` fields are decimal degrees: latitude north-positive, longitude east-positive. `altitude` is meters above the modeled surface. `geoToCartesian` maps positions to a unit sphere (or caller-specified radius); render radius and altitude scaling are renderer configuration, not domain units. Spherical geodesic functions approximate the Earth with a documented mean radius (`EARTH_MEAN_RADIUS_METERS`); use an ellipsoidal geodesic library for survey-grade calculations.
 
 ## Lifecycle
 

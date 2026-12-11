@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Report a reproducible defect
-title: "bug: "
+title: 'bug: '
 labels: bug
 assignees: ''
 ---
@@ -9,6 +9,7 @@ assignees: ''
 ## Summary
 
 ## Reproduction steps
+
 1.
 2.
 3.
@@ -18,6 +19,7 @@ assignees: ''
 ## Actual behavior
 
 ## Environment
+
 - OrbitMap version:
 - Browser / OS:
 - GPU:

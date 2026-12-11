@@ -1,4 +1,11 @@
-import { BufferAttribute, BufferGeometry, Color, Points, PointsMaterial, type Object3D } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Points,
+  PointsMaterial,
+  type Object3D,
+} from 'three';
 import type { MapLayer, RenderContext } from '@orbit-map/core';
 import { geoToCartesian } from '@orbit-map/geo';
 import type { PointFeature, PointLayerStyle } from './types.js';
@@ -13,38 +20,57 @@ export interface PointsLayerOptions {
 export class PointsLayer implements MapLayer<Object3D> {
   readonly id: string;
   readonly type = 'points';
+  private data: readonly PointFeature[];
+  private style: PointLayerStyle;
+  private readonly radius: number;
   private object: Points<BufferGeometry, PointsMaterial> | null = null;
   private mounted = false;
   private visible = true;
 
-  constructor(private readonly options: PointsLayerOptions) {
+  constructor(options: PointsLayerOptions) {
     this.id = options.id;
+    this.data = options.data;
+    this.style = options.style ?? {};
+    this.radius = options.radius ?? 1.012;
   }
 
   mount(context: RenderContext<Object3D>): void {
     if (this.mounted) throw new Error(`Layer '${this.id}' is already mounted.`);
-    const positions = new Float32Array(this.options.data.length * 3);
-    const radius = this.options.radius ?? 1.012;
-    this.options.data.forEach((feature, index) => {
-      const point = geoToCartesian(feature.position, radius);
-      positions[index * 3] = point.x;
-      positions[index * 3 + 1] = point.y;
-      positions[index * 3 + 2] = point.z;
-    });
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    const material = new PointsMaterial({
-      color: new Color(this.options.style?.color ?? '#70e1ff'),
-      size: this.options.style?.size ?? 0.025,
-      transparent: (this.options.style?.opacity ?? 1) < 1,
-      opacity: this.options.style?.opacity ?? 1,
-      sizeAttenuation: true,
-      depthWrite: false,
-    });
-    this.object = new Points(geometry, material);
-    this.object.visible = this.visible;
+    const geometry = this.buildGeometry(this.data);
+    const material = this.buildMaterial(this.style);
+    const object = new Points(geometry, material);
+    object.visible = this.visible;
+    object.userData.orbitMapFeatureIds = this.data.map((feature) => feature.id);
+    this.object = object;
     context.addObject(this.object);
     this.mounted = true;
+  }
+
+  updateData(data: readonly PointFeature[]): void {
+    this.data = data;
+    if (!this.object) return;
+    const nextGeometry = this.buildGeometry(data);
+    const prevGeometry = this.object.geometry;
+    this.object.geometry = nextGeometry;
+    this.object.userData.orbitMapFeatureIds = data.map((feature) => feature.id);
+    prevGeometry.dispose();
+  }
+
+  setStyle(style: PointLayerStyle): void {
+    this.style = { ...this.style, ...style };
+    if (!this.object) return;
+    const nextGeometry = this.buildGeometry(this.data);
+    const prevGeometry = this.object.geometry;
+    this.object.geometry = nextGeometry;
+    prevGeometry.dispose();
+
+    const prevMaterial = this.object.material;
+    this.object.material = this.buildMaterial(this.style);
+    prevMaterial.dispose();
+  }
+
+  getFeatureIdAt(index: number): string | undefined {
+    return this.data[index]?.id;
   }
 
   setVisible(visible: boolean): void {
@@ -57,8 +83,9 @@ export class PointsLayer implements MapLayer<Object3D> {
     const object = this.object;
     this.object = null;
     this.mounted = false;
-    try { context.removeObject(object); }
-    finally {
+    try {
+      context.removeObject(object);
+    } finally {
       object.geometry.dispose();
       object.material.dispose();
     }
@@ -66,5 +93,42 @@ export class PointsLayer implements MapLayer<Object3D> {
 
   dispose(): void {
     if (this.mounted) throw new Error(`Layer '${this.id}' must be unmounted before dispose().`);
+  }
+
+  private buildGeometry(data: readonly PointFeature[]): BufferGeometry {
+    const positions = new Float32Array(data.length * 3);
+    const colors = new Float32Array(data.length * 3);
+    const defaultColor = new Color(this.style.color ?? '#70e1ff');
+    const scratchColor = new Color();
+
+    data.forEach((feature, index) => {
+      const point = geoToCartesian(feature.position, this.radius);
+      positions[index * 3] = point.x;
+      positions[index * 3 + 1] = point.y;
+      positions[index * 3 + 2] = point.z;
+
+      const resolved = feature.color ? scratchColor.set(feature.color) : defaultColor;
+      colors[index * 3] = resolved.r;
+      colors[index * 3 + 1] = resolved.g;
+      colors[index * 3 + 2] = resolved.b;
+    });
+
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    return geometry;
+  }
+
+  private buildMaterial(style: PointLayerStyle): PointsMaterial {
+    const opacity = style.opacity ?? 1;
+    return new PointsMaterial({
+      color: new Color('#ffffff'),
+      vertexColors: true,
+      size: style.size ?? 0.025,
+      transparent: opacity < 1,
+      opacity,
+      sizeAttenuation: true,
+      depthWrite: false,
+    });
   }
 }

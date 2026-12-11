@@ -3,9 +3,11 @@
 ## Phase / task IDs
 
 ## Changes
+
 -
 
 ## Validation
+
 - [ ] `pnpm typecheck`
 - [ ] `pnpm test`
 - [ ] `pnpm build`

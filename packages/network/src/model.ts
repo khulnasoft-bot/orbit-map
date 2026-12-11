@@ -1,6 +1,7 @@
 import type { GeoPosition } from '@orbit-map/geo';
 
-export type NetworkNodeType = 'pop' | 'data-center' | 'landing-point' | 'internet-exchange' | 'router';
+export type NetworkNodeType =
+  'pop' | 'data-center' | 'landing-point' | 'internet-exchange' | 'router';
 export type NetworkConnectionType = 'backbone' | 'submarine' | 'terrestrial' | 'peering';
 export type DataConfidence = 'observed' | 'curated' | 'inferred' | 'simulated';
 

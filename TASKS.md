@@ -3,83 +3,93 @@
 Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete. Do not mark a task complete until its acceptance evidence exists.
 
 ## P0 — Foundation
+
 - [ ] P0-01 Confirm project/package naming and registry availability.
 - [ ] P0-02 Confirm repository owner, URL, license, and release contact.
-- [ ] P0-03 Install pinned Node/pnpm toolchain and generate/commit `pnpm-lock.yaml` (not generated in scaffold build environment).
-- [ ] P0-04 Install dependencies and verify clean workspace install.
-- [ ] P0-05 Verify every package builds from a clean checkout.
-- [ ] P0-06 Add CI matrix for supported Node LTS/browser targets.
-- [ ] P0-07 Add Changesets release workflow and npm provenance configuration.
+- [-] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (migrated to npm workspaces in `package.json` and `.github/workflows/*.yml`; `package-lock.json` is not yet committed).
+- [x] P0-04 Install dependencies and verify clean workspace install (verified via `install_applet_dependencies` across all 12 workspaces).
+- [x] P0-05 Verify every package builds from a clean checkout (verified via `npm run build` / `compile_applet` building all 11 packages in topological order plus `apps/network-atlas`).
+- [-] P0-06 Add CI matrix for supported Node LTS/browser targets (`.github/workflows/ci.yml` runs npm `format:check`, `typecheck`, `test`, `build`, `verify:packages` on Node 22; browser Playwright matrix pending).
+- [x] P0-07 Add Changesets release workflow and npm provenance configuration (`.changeset/config.json` and `.github/workflows/release.yml` configured with npm workspaces and `NPM_CONFIG_PROVENANCE=true`).
 
 ## P1 — Geospatial foundation
-- [ ] P1-01 Specify public coordinate conventions and units.
-- [ ] P1-02 Add latitude/longitude validation and longitude normalization tests.
-- [ ] P1-03 Add WGS84-to-unit-sphere conversion tests.
-- [ ] P1-04 Add inverse conversion tests.
-- [ ] P1-05 Implement stable spherical interpolation, including near-equal and antipodal points.
-- [ ] P1-06 Add great-circle distance and arc sampling.
-- [ ] P1-07 Add dateline, polar, zero-length and invalid-input fixtures.
+
+- [x] P1-01 Specify public coordinate conventions and units (`GeoPosition`, `Cartesian3`, `geoToCartesian`, `EARTH_MEAN_RADIUS_METERS`, and `normalizeLongitude` documented in `docs/architecture/overview.md` and `packages/geo/README.md`).
+- [x] P1-02 Add latitude/longitude validation and longitude normalization tests (`validateGeoPosition`, `normalizeLongitude` verified in `packages/geo/src/coordinates.test.ts`).
+- [x] P1-03 Add WGS84-to-unit-sphere conversion tests (`geoToCartesian` origin, altitude, polar, and non-trivial coordinate tests pass).
+- [x] P1-04 Add inverse conversion tests (`cartesianToGeo` round-trip test passes within 8 decimal places).
+- [x] P1-05 Implement stable spherical interpolation, including near-equal and antipodal points (`interpolateGreatCircle` near-equal, coincident, and antipodal fallback verified in `packages/geo/src/geodesic.test.ts`).
+- [x] P1-06 Add great-circle distance and arc sampling (`haversineDistance` and `interpolateGreatCircle` verified in `packages/geo/src/geodesic.test.ts`).
+- [x] P1-07 Add dateline, polar, zero-length and invalid-input fixtures (dateline, polar, zero-length, antipodal, and invalid-input tests pass in `coordinates.test.ts` and `geodesic.test.ts`).
 
 ## P2 — Core and renderer
-- [ ] P2-01 Complete map state machine and error states.
-- [ ] P2-02 Verify mount/destroy idempotency and cleanup.
-- [ ] P2-03 Add renderer capability detection and descriptive WebGL failure.
-- [ ] P2-04 Add context-lost/context-restored handling.
-- [ ] P2-05 Add camera state API and deterministic camera tests.
+
+- [x] P2-01 Complete map state machine and error states (`MapInstance` lifecycle including `failed`, `error` event, post-destroy rejection, and event forwarding verified in `packages/core/src/map.test.ts`).
+- [x] P2-02 Verify mount/destroy idempotency and cleanup (verified in `packages/core/src/map.test.ts` and `packages/renderer-three/src/three-renderer.test.ts`).
+- [x] P2-03 Add renderer capability detection and descriptive WebGL failure (`ThreeRendererAdapter.capabilities` and actionable WebGL error verified in `packages/renderer-three/src/three-renderer.test.ts`).
+- [-] P2-04 Add context-lost/context-restored handling (`webglcontextlost` / `webglcontextrestored` listeners implemented in `ThreeRendererAdapter`; browser WebGL recovery test pending).
+- [x] P2-05 Add camera state API and deterministic camera tests (`CameraController` + `computeFitPose` implemented across `@orbit-map/controls` and `@orbit-map/renderer-three`; deterministic tests pass in `packages/controls/src/index.test.ts`).
 - [ ] P2-06 Add visual regression baseline for the globe.
 
 ## P3 — Layer system
-- [ ] P3-01 Formalize layer lifecycle and ownership rules.
-- [ ] P3-02 Implement batched points with feature-index mapping.
-- [ ] P3-03 Implement batched arcs and route geometry.
-- [ ] P3-04 Implement path and polygon layers.
-- [ ] P3-05 Implement labels, decluttering and picking.
-- [ ] P3-06 Implement rings, particles and heatmaps.
-- [ ] P3-07 Test visibility toggles and repeated updates for resource leaks.
+
+- [x] P3-01 Formalize layer lifecycle and ownership rules (`MapLayer` contract in `@orbit-map/core` and unmount/dispose lifecycle verified in `packages/layers/src/*.test.ts`).
+- [x] P3-02 Implement batched points with feature-index mapping (`PointsLayer` batches positions and vertex colors into `BufferGeometry` with `orbitMapFeatureIds` / `getFeatureIdAt` mapping).
+- [x] P3-03 Implement batched arcs and route geometry (`ArcsLayer` and `PathsLayer` batch all segments into single `LineSegments` `BufferGeometry` objects with picking index maps).
+- [x] P3-04 Implement path and polygon layers (`PathsLayer` and `PolygonsLayer` implemented and verified in `paths-layer.test.ts` and `extra-layers.test.ts`).
+- [x] P3-05 Implement labels, decluttering and picking (`LabelsLayer`, deterministic `declutterLabels`, and 3D raycast picking implemented and verified).
+- [-] P3-06 Implement rings, particles and heatmaps (`RingsLayer` implemented and tested in `extra-layers.test.ts`; optional particle/heatmap layers deferred post-`0.1.0`).
+- [x] P3-07 Test visibility toggles and repeated updates for resource leaks (visibility toggles, `updateData()`, `setStyle()`, and geometry/material disposal verified across layer test suites).
 
 ## P4 — Network domain
-- [ ] P4-01 Complete node, edge, cable, landing-point and facility models.
-- [ ] P4-02 Validate unique IDs and edge endpoint references.
-- [ ] P4-03 Keep physical, logical and simulated connectivity distinct.
-- [ ] P4-04 Add graph traversal and connected-feature selection.
-- [ ] P4-05 Add network layer selection/highlighting and legend semantics.
+
+- [x] P4-01 Complete node, edge, cable, landing-point and facility models (`NetworkNode`, `NetworkConnection`, `NetworkDataset` defined in `packages/network/src/model.ts`).
+- [x] P4-02 Validate unique IDs and edge endpoint references (`validateNetworkDataset` verified in `packages/network/src/network.test.ts`).
+- [x] P4-03 Keep physical, logical and simulated connectivity distinct (`submarine` requires route geometry, `backbone`/`terrestrial`/`peering` and `DataConfidence` are distinct).
+- [x] P4-04 Add graph traversal and connected-feature selection (`getConnectedNodeIds`, `getNodeConnections`, `getConnectedSubgraph`, and `searchNetworkFeatures` verified in `network.test.ts`).
+- [x] P4-05 Add network layer selection/highlighting and legend semantics (`NetworkLayer` type colors, `setSelectedFeature` subgraph highlighting, and UI legend verified).
 
 ## P5 — Data pipeline
-- [ ] P5-01 Complete GeoJSON Feature/FeatureCollection parsing.
-- [ ] P5-02 Add TopoJSON support or explicitly defer it with documentation.
-- [ ] P5-03 Define dataset manifest schema and JSON Schema.
-- [ ] P5-04 Add license/attribution validation gate.
-- [ ] P5-05 Add dataset snapshot/versioning and diff model.
-- [ ] P5-06 Add safe file import limits and cancellation.
+
+- [x] P5-01 Complete GeoJSON Feature/FeatureCollection parsing (`parseGeoJSON` verified for all 7 GeoJSON geometry types + null geometry in `packages/data/src/index.test.ts`).
+- [x] P5-02 Add TopoJSON support or explicitly defer it with documentation (TopoJSON explicitly deferred post-`0.1.0` in `packages/data/README.md`).
+- [x] P5-03 Define dataset manifest schema and JSON Schema (`DatasetManifest` validator and `packages/data/dataset-manifest.schema.json` present).
+- [x] P5-04 Add license/attribution validation gate (`validateDatasetManifest` requires `license`, `attribution`, and safe `sourceUrls`, verified in `packages/data/src/index.test.ts`).
+- [x] P5-05 Add dataset snapshot/versioning and diff model (`createDatasetSnapshot`, `computeCanonicalDigest`, and `diffDatasetSnapshots` verified in `packages/data/src/snapshot.test.ts`).
+- [x] P5-06 Add safe file import limits and cancellation (`maxBytes` 5 MiB default limit and `AbortSignal` cancellation verified in `packages/data/src/index.test.ts`).
 
 ## P6 — Application
-- [ ] P6-01 Complete layer sidebar and visibility settings.
-- [ ] P6-02 Add search, details panel and feature selection.
-- [ ] P6-03 Add theme/effects controls and legend.
-- [ ] P6-04 Add guided tour and camera bookmarks.
-- [ ] P6-05 Add data import, export and source attribution UI.
-- [ ] P6-06 Add responsive/mobile interaction behavior.
+
+- [x] P6-01 Complete layer sidebar and visibility settings (sidebar and node/connection visibility toggles implemented in `apps/network-atlas/src/App.tsx`).
+- [x] P6-02 Add search, details panel and feature selection (search filter, node list, 3D globe picking, and connected-links details panel implemented in `apps/network-atlas`).
+- [x] P6-03 Add theme/effects controls and legend (dark/light theme, atmosphere, auto-rotate toggles, and feature legend implemented).
+- [x] P6-04 Add guided tour and camera bookmarks (tour stops, Prev/Play-Pause/Next controls, and smooth fly-to implemented in `apps/network-atlas/src/App.tsx`).
+- [x] P6-05 Add data import, export and source attribution UI (local `.json`/`.geojson` import with 5 MiB guard, PNG export via `@orbit-map/export`, restore demo, and provenance card implemented).
+- [-] P6-06 Add responsive/mobile interaction behavior (CSS breakpoints at `760px` and `560px` added in `apps/network-atlas/src/styles.css`; browser viewport verification pending).
 
 ## P7 — Performance and reliability
-- [ ] P7-01 Create repeatable 1k/10k/100k feature benchmark fixtures.
-- [ ] P7-02 Record baseline FPS, CPU, memory and GPU resource counts.
-- [ ] P7-03 Add LOD, geometry simplification and spatial filtering.
+
+- [x] P7-01 Create repeatable 1k/10k/100k feature benchmark fixtures (`generateSyntheticPointFeatures` / `generateSyntheticArcFeatures` and `scripts/benchmark.mjs` verified).
+- [-] P7-02 Record baseline FPS, CPU, memory and GPU resource counts (Node.js CPU buffer-generation timings and zero-retention counts recorded in `docs/architecture/performance-budgets.md`; browser GPU FPS capture pending).
+- [-] P7-03 Add LOD, geometry simplification and spatial filtering (`simplifyPositions`, `filterVisiblePositions`, and `computeGeoBounds` implemented and tested in `@orbit-map/geo`; renderer-level dynamic LOD pending).
 - [ ] P7-04 Move expensive parsing/geometry work to workers.
-- [ ] P7-05 Test reduced-motion and low-quality profiles.
+- [-] P7-05 Test reduced-motion and low-quality profiles (`qualityProfile: 'low'` tested in `three-renderer.test.ts` and `prefers-reduced-motion` wired in `ThreeRendererAdapter`; browser verification pending).
 - [ ] P7-06 Test Safari/WebKit and WebGL context recovery.
 
 ## P8 — Publishing
-- [ ] P8-01 Add API docs and runnable examples for each public package.
-- [ ] P8-02 Add package README, keywords, provenance and export validation.
-- [ ] P8-03 Verify license files and third-party notices.
-- [ ] P8-04 Run pack/install smoke test for every publishable package.
+
+- [-] P8-01 Add API docs and runnable examples for each public package (`examples/basic-globe/README.md`, `examples/network-connections/README.md`, and `docs/specifications/public-api.md` populated; dedicated doc site pending).
+- [x] P8-02 Add package README, keywords, provenance and export validation (`scripts/verify-packages.mjs` validates all 11 packages' ESM exports, types, `dist/` artifacts, `sideEffects`, `README.md`, and `LICENSE`).
+- [x] P8-03 Verify license files and third-party notices (root `LICENSE`, `NOTICE`, and per-package `LICENSE` files present).
+- [-] P8-04 Run pack/install smoke test for every publishable package (`verify:packages` verified all built exports and artifacts; `npm pack` consumer tarball install test pending).
 - [ ] P8-05 Publish `0.1.0` prerelease and verify consumer installation.
 
-## Scaffold verification (this delivery)
-- [ ] S-01 Run `pnpm install` and generate lockfile.
-- [ ] S-02 Run `pnpm format:check`.
-- [ ] S-03 Run `pnpm typecheck`.
-- [ ] S-04 Run `pnpm test`.
-- [ ] S-05 Run `pnpm build`.
-- [ ] S-06 Run app and verify globe in a real browser/WebGL environment.
+## Workspace & build verification
+
+- [-] S-01 Install workspace dependencies and commit lockfile (dependencies installed via `install_applet_dependencies` with npm workspaces; `package-lock.json` not yet generated/committed).
+- [x] S-02 Run `npm run format:check` (verified passing via Prettier after formatting).
+- [x] S-03 Run `npm run typecheck` (all 12 workspaces pass strict `tsc --noEmit`).
+- [x] S-04 Run `npm run test` (Vitest passes: 12 test files, 44 tests across `controls`, `core`, `data`, `geo`, `layers`, `network`, `renderer-three`).
+- [x] S-05 Run `npm run build` (all 11 packages compile to `dist/` and `apps/network-atlas` Vite production build succeeds).
+- [-] S-06 Run app and verify globe in a real browser/WebGL environment (Vite dev server starts on `0.0.0.0:3000` and serves `200 OK` with workspace source aliases; interactive WebGL/Playwright browser check pending).
 - [ ] S-07 Replace placeholder repository/contact metadata before public release.

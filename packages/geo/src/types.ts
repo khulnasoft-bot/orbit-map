@@ -5,7 +5,11 @@ export interface GeoPosition {
   readonly altitude?: number;
 }
 
-export interface Cartesian3 { readonly x: number; readonly y: number; readonly z: number; }
+export interface Cartesian3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
 
 export interface GeoBounds {
   readonly south: number;

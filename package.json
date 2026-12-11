@@ -8,17 +8,18 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "predev": "npm run build:packages",
     "dev": "npm run dev --workspace=apps/network-atlas",
     "lint": "npm run typecheck",
-    "build:packages": "npm run build -w packages/core -w packages/geo -w packages/themes -w packages/data -w packages/export && npm run build -w packages/controls -w packages/layers -w packages/renderer-three && npm run build -w packages/elements -w packages/network -w packages/react",
+    "build:packages": "npm run build -w packages/core -w packages/geo -w packages/themes -w packages/data -w packages/export && npm run build -w packages/controls -w packages/layers && npm run build -w packages/renderer-three && npm run build -w packages/elements -w packages/network -w packages/react",
     "build": "npm run build:packages && npm run build -w apps/network-atlas",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run test && npm run build",
+    "check": "npm run typecheck && npm run test && npm run build && npm run verify:packages",
+    "verify:packages": "node ./scripts/verify-packages.mjs",
+    "benchmark": "node ./scripts/benchmark.mjs",
     "clean": "npm run clean --workspaces --if-present && node ./scripts/clean.mjs",
     "changeset": "changeset"
   },
@@ -36,5 +37,7 @@
     "apps/*",
     "packages/*"
   ],
-  "trustedDependencies": ["esbuild"]
+  "trustedDependencies": [
+    "esbuild"
+  ]
 }

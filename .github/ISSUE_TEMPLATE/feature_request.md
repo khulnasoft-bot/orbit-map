@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Propose a capability with a clear use case
-title: "feat: "
+title: 'feat: '
 labels: enhancement
 assignees: ''
 ---
@@ -15,4 +15,5 @@ assignees: ''
 ## Performance / accessibility / data implications
 
 ## Acceptance criteria
+
 - [ ]

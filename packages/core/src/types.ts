@@ -11,8 +11,21 @@ export interface RenderContext<TObject = unknown> {
   removeObject(object: TObject): void;
 }
 
+export interface RendererCapabilities {
+  readonly webgl: boolean;
+  readonly webgl2?: boolean;
+  readonly reducedMotionPreferred?: boolean;
+}
+
 export interface RendererAdapter<TObject = unknown> {
   readonly context: RenderContext<TObject>;
+  readonly capabilities?: RendererCapabilities;
+  bindEvents?(
+    emit: <TName extends MapEventName<TObject>>(
+      name: TName,
+      event: MapEventMap<TObject>[TName],
+    ) => void,
+  ): void;
   mount(container: HTMLElement): void | Promise<void>;
   resize?(): void;
   destroy(): void | Promise<void>;

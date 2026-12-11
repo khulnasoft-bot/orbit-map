@@ -55,19 +55,19 @@ pnpm check
 
 ## Package map
 
-| Package | Responsibility |
-|---|---|
-| `@orbit-map/core` | Map lifecycle, events, renderer/layer contracts |
-| `@orbit-map/geo` | Coordinate conversion and spherical geometry |
-| `@orbit-map/renderer-three` | Three.js renderer adapter and globe scene |
-| `@orbit-map/layers` | Reusable points and arc layers |
-| `@orbit-map/controls` | Renderer-neutral camera contracts |
-| `@orbit-map/data` | GeoJSON parsing and validation |
-| `@orbit-map/themes` | Typed visual themes |
-| `@orbit-map/network` | Network graph models, validation, composite layer |
-| `@orbit-map/react` | React integration |
-| `@orbit-map/elements` | Web Component integration |
-| `@orbit-map/export` | Canvas image export |
+| Package                     | Responsibility                                    |
+| --------------------------- | ------------------------------------------------- |
+| `@orbit-map/core`           | Map lifecycle, events, renderer/layer contracts   |
+| `@orbit-map/geo`            | Coordinate conversion and spherical geometry      |
+| `@orbit-map/renderer-three` | Three.js renderer adapter and globe scene         |
+| `@orbit-map/layers`         | Reusable points and arc layers                    |
+| `@orbit-map/controls`       | Renderer-neutral camera contracts                 |
+| `@orbit-map/data`           | GeoJSON parsing and validation                    |
+| `@orbit-map/themes`         | Typed visual themes                               |
+| `@orbit-map/network`        | Network graph models, validation, composite layer |
+| `@orbit-map/react`          | React integration                                 |
+| `@orbit-map/elements`       | Web Component integration                         |
+| `@orbit-map/export`         | Canvas image export                               |
 
 ## Licensing and data provenance
 

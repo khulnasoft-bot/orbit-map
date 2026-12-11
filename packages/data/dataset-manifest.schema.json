@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbit-map.dev/schemas/dataset-manifest.schema.json",
+  "title": "OrbitMap Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "schemaVersion",
+    "generatedAt",
+    "sourceUrls",
+    "license",
+    "attribution",
+    "dataKind"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "schemaVersion": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "sourceUrls": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "license": { "type": "string", "minLength": 1 },
+    "attribution": { "type": "string", "minLength": 1 },
+    "checksum": { "type": "string", "minLength": 1 },
+    "dataKind": {
+      "type": "string",
+      "enum": ["synthetic", "observed", "curated", "inferred", "simulated"]
+    }
+  }
+}

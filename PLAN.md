@@ -25,21 +25,21 @@ Consumes the engine packages. Owns network-specific views, application shell, se
 
 ## Locked technical decisions
 
-| Concern | Decision |
-|---|---|
-| Language | TypeScript, strict mode |
-| Runtime | Browser-first; Node used for tooling and tests |
-| Package manager | pnpm workspace |
-| Task runner | Turborepo |
-| Renderer | Three.js adapter first; public core remains renderer-neutral |
-| Globe model | Unit sphere internally; public positions in degrees and meters |
-| Geographic inputs | GeoJSON-compatible structures; TopoJSON later |
-| Network model | Explicit nodes, physical connections and logical relationships |
-| UI | React app; React integration is optional |
-| Web Components | Optional custom element adapter |
-| Tests | Vitest + browser-level Playwright (to be added) |
-| Publishing | Scoped ESM packages with Changesets |
-| Default data | Synthetic, attributed examples only |
+| Concern           | Decision                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Language          | TypeScript, strict mode                                                                   |
+| Runtime           | Browser-first; Node used for tooling and tests                                            |
+| Package manager   | npm workspaces (`workspaces` in root `package.json`; CI templates still reference `pnpm`) |
+| Task runner       | Topological npm workspace scripts (`turbo.json` retained)                                 |
+| Renderer          | Three.js adapter first; public core remains renderer-neutral                              |
+| Globe model       | Unit sphere internally; public positions in degrees and meters                            |
+| Geographic inputs | GeoJSON-compatible structures; TopoJSON later                                             |
+| Network model     | Explicit nodes, physical connections and logical relationships                            |
+| UI                | React app; React integration is optional                                                  |
+| Web Components    | Optional custom element adapter                                                           |
+| Tests             | Vitest + browser-level Playwright (to be added)                                           |
+| Publishing        | Scoped ESM packages with Changesets                                                       |
+| Default data      | Synthetic, attributed examples only                                                       |
 
 ## Package dependency direction
 
@@ -57,11 +57,28 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 
 ---
 
+## Current implementation status
+
+| Phase                     | Status                | Summary of verified state                                                                                                                                                                                                                                                                                    |
+| ------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Phase 0 — Foundation      | In progress           | Monorepo uses npm workspaces with aligned CI/release workflows (`npm_config_provenance`), Prettier formatting, `typecheck`, `test` (44/44), `build`, and `verify:packages` passing; registry owner/lockfile remain open.                                                                                     |
+| Phase 1 — Geospatial math | Complete (v0.1 scope) | `@orbit-map/geo` implements validation, normalization, unit-sphere conversions, haversine distance, great-circle SLERP, Douglas-Peucker simplification, and spatial filtering (15 tests passing).                                                                                                            |
+| Phase 2 — Core & renderer | In progress           | `@orbit-map/core` state machine (`MapInstance`), `@orbit-map/controls` `computeFitPose` (3 tests), and `@orbit-map/renderer-three` camera controller, picking, `qualityProfile`, reduced-motion, and WebGL context-loss handling implemented (4 core + 2 renderer tests passing); visual regression remains. |
+| Phase 3 — Layer engine    | In progress           | `PointsLayer`, `ArcsLayer`, `PathsLayer`, `PolygonsLayer`, `LabelsLayer` (`declutterLabels`), and `RingsLayer` implemented with clean buffer disposal (9 tests passing); particle/heatmap layers deferred post-`0.1.0`.                                                                                      |
+| Phase 4 — Network domain  | Complete (v0.1 scope) | Models, validation, multi-hop `getConnectedSubgraph`, `searchNetworkFeatures`, semantic type colors, and `NetworkLayer.setSelectedFeature` highlighting implemented (4 tests passing).                                                                                                                       |
+| Phase 5 — Data pipeline   | Complete (v0.1 scope) | `parseGeoJSON` (all 7 geometries, `maxBytes`, `AbortSignal`), `validateDatasetManifest`, JSON Schema, TopoJSON deferral docs, and deterministic snapshot/diffing implemented (7 tests passing).                                                                                                              |
+| Phase 6 — Network Atlas   | In progress           | `apps/network-atlas` includes search, feature list, 3D picking & details card, guided tour, fit/reset camera, theme/atmosphere/auto-rotate toggles, PNG export, local file import, and WebGL fallback; browser viewport test remains.                                                                        |
+| Phase 7 — Performance     | In progress           | Deterministic 1k/10k/100k fixtures, Node.js CPU batching baseline in `docs/architecture/performance-budgets.md`, geometry simplification, hemisphere filtering, and `low` quality profile implemented; Web Workers and browser FPS/WebKit checks remain.                                                     |
+| Phase 8 — Publishing      | In progress           | Package manifests, `exports`, `verify:packages`, `LICENSE`/`NOTICE`, runnable examples, and `.changeset/config.json` with npm provenance exist; `npm pack` tarball install smoke test and `0.1.0` prerelease remain.                                                                                         |
+
+---
+
 ## Phase 0 — Foundation and contracts
 
 **Outcome:** a reproducible monorepo with package boundaries, governance, CI, and documented contracts.
 
 ### Tasks
+
 - Establish workspace, package names, Node/pnpm pins, TS configs, build graph, test runner.
 - Define the feature ID policy, coordinate convention, units, error strategy, event names, and lifecycle semantics.
 - Add ADRs for renderer boundary, dataset provenance, and package layering.
@@ -69,6 +86,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Create clean-install/clean-build CI.
 
 ### Acceptance criteria
+
 - Fresh clone installs with the pinned toolchain and no manual file edits.
 - All packages have explicit exports and build commands.
 - `core` dependency graph contains no Three.js, React, or DOM renderer code.
@@ -80,6 +98,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** well-tested geographic primitives independent of rendering.
 
 ### Tasks
+
 - Validate latitude in `[-90, 90]`; normalize or reject longitude outside `[-180, 180]` according to explicit API mode.
 - Convert geodetic latitude/longitude/altitude to unit-sphere Cartesian coordinates.
 - Provide inverse conversion and document the sphere/ellipsoid approximation.
@@ -88,6 +107,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Define tolerances and tests for poles, antimeridian, coincident and near-antipodal positions.
 
 ### Acceptance criteria
+
 - Deterministic unit tests cover valid boundaries and invalid inputs.
 - Conversion round-trips are within the documented angular tolerance.
 - Great-circle sampling has monotonic, bounded segment lengths for test fixtures.
@@ -98,6 +118,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** the application can mount, resize, render and destroy a globe through a stable core API.
 
 ### Tasks
+
 - Implement map states: `created`, `mounting`, `ready`, `destroying`, `destroyed`, `failed`.
 - Define renderer and layer contracts, event emitter, error objects and teardown ordering.
 - Implement Three.js scene, camera, globe sphere, grid, atmosphere, orbit controls and animation loop.
@@ -105,6 +126,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Add device pixel ratio and resize policy.
 
 ### Acceptance criteria
+
 - Mounting with no WebGL reports an actionable error.
 - Destroying twice is safe; adding a layer after destroy is rejected.
 - Resize observer and animation loop are removed on destroy.
@@ -116,6 +138,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** reusable, typed geographic visualization primitives.
 
 ### Tasks
+
 - Points/markers: batch positions, feature metadata, size/color styles, visibility.
 - Arcs: great-circle/elevated schematic links for connections without physical route geometry.
 - Paths: supplied geographic line geometry for physical routes; preserve source geometry.
@@ -125,6 +148,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Effects: rings, particles and heatmaps as optional modules.
 
 ### Acceptance criteria
+
 - Each layer supports create, mount, update, visibility, unmount and dispose.
 - Repeated mount/unmount cycles do not increase retained renderer resources.
 - Feature metadata is retrievable from a pick result.
@@ -136,6 +160,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** network features can be modeled and visualized without corrupting geographic semantics.
 
 ### Tasks
+
 - Model POPs, data centers, landing points, IXPs, routers, cable systems, physical circuits and logical peering separately. Require supplied route geometry for submarine cable paths; endpoint-only links are schematic arcs, not physical cable geometry.
 - Validate unique IDs, endpoint references, geometry and status fields.
 - Implement graph traversal and connected-component queries.
@@ -143,6 +168,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Add selection highlighting, connection focus, and layer legend metadata.
 
 ### Acceptance criteria
+
 - Missing endpoints and duplicate identifiers fail validation with actionable messages.
 - Physical cable, terrestrial circuit and logical peer relation have distinct discriminants.
 - Selecting a node can return its connected links and neighboring nodes.
@@ -153,6 +179,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** datasets are importable, validated, reproducible, and attributable.
 
 ### Tasks
+
 - Parse GeoJSON FeatureCollections and supported geometry types.
 - Define a versioned dataset manifest schema.
 - Add source/license/attribution/retrievedAt/checksum metadata.
@@ -161,6 +188,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Defer TopoJSON until the GeoJSON path is stable, or implement through a dedicated parser.
 
 ### Acceptance criteria
+
 - Invalid geometry and malformed manifests are rejected before rendering.
 - Every bundled dataset has a complete manifest.
 - Dataset import does not fetch arbitrary URLs by default.
@@ -172,6 +200,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** an interactive, understandable network map with HE-inspired capabilities and original product identity.
 
 ### Tasks
+
 - Build responsive sidebar, map canvas, details panel, legend and status controls.
 - Add layer visibility controls for POPs, facilities, backbone links and cables.
 - Add label/effect/theme controls and reset settings.
@@ -180,6 +209,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Add keyboard navigation and reduced-motion support.
 
 ### Acceptance criteria
+
 - The application runs without an API key or remote service.
 - All visible toggles have an observable effect.
 - Selecting a network node highlights its related edges.
@@ -191,6 +221,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** predictable performance on defined hardware profiles.
 
 ### Tasks
+
 - Establish benchmark scenarios at 1k, 10k and 100k features.
 - Measure load time, frame time, CPU time, memory and GPU resource count.
 - Add instancing, batching, simplification, viewport filtering and LOD.
@@ -199,6 +230,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Add WebGL context lost/restored tests and leak tests.
 
 ### Acceptance criteria
+
 - Benchmarks are reproducible and include browser/device/feature profile.
 - No universal FPS claims; publish measured baselines and known constraints.
 - Resource counts return to baseline after layer removal and map destruction.
@@ -209,6 +241,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 **Outcome:** third-party developers can install, understand, and use the packages.
 
 ### Tasks
+
 - Complete docs, API references, tutorials and examples.
 - Add package metadata, export maps, side-effect declarations and license files.
 - Add Changesets, npm provenance, release workflow, pack/install smoke tests.
@@ -216,6 +249,7 @@ Rules: `core` has no dependency on renderer/UI packages. `geo`, `data`, `themes`
 - Define support policy, deprecation policy and compatibility matrix.
 
 ### Acceptance criteria
+
 - All public packages install independently from the registry.
 - Tree-shaking works for documented entry points.
 - React and Web Component packages are optional.

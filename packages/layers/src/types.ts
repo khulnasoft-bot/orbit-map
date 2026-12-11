@@ -4,6 +4,7 @@ export interface PointFeature {
   readonly id: string;
   readonly position: GeoPosition;
   readonly name?: string;
+  readonly color?: string;
 }
 
 export interface ArcFeature {
@@ -12,6 +13,7 @@ export interface ArcFeature {
   readonly target: GeoPosition;
   readonly name?: string;
   readonly height?: number;
+  readonly color?: string;
 }
 
 export interface PointLayerStyle {
@@ -31,10 +33,59 @@ export interface PathFeature {
   readonly id: string;
   readonly points: readonly GeoPosition[];
   readonly name?: string;
+  readonly color?: string;
 }
 
 export interface PathLayerStyle {
   readonly color?: string;
   readonly opacity?: number;
   readonly radius?: number;
+}
+
+export interface PolygonFeature {
+  readonly id: string;
+  readonly ring: readonly GeoPosition[];
+  readonly name?: string;
+  readonly strokeColor?: string;
+  readonly fillColor?: string;
+}
+
+export interface PolygonLayerStyle {
+  readonly strokeColor?: string;
+  readonly fillColor?: string;
+  readonly fillOpacity?: number;
+  readonly strokeOpacity?: number;
+  readonly filled?: boolean;
+  readonly radius?: number;
+}
+
+export interface LabelFeature {
+  readonly id: string;
+  readonly position: GeoPosition;
+  readonly text: string;
+  readonly priority?: number;
+  readonly color?: string;
+}
+
+export interface LabelLayerStyle {
+  readonly color?: string;
+  readonly backgroundColor?: string;
+  readonly fontSizePx?: number;
+  readonly scale?: number;
+  readonly radius?: number;
+}
+
+export interface RingFeature {
+  readonly id: string;
+  readonly position: GeoPosition;
+  readonly radiusDegrees?: number;
+  readonly color?: string;
+}
+
+export interface RingLayerStyle {
+  readonly color?: string;
+  readonly opacity?: number;
+  readonly segments?: number;
+  readonly radius?: number;
+  readonly animate?: boolean;
 }

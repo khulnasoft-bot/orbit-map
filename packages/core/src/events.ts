@@ -23,14 +23,13 @@ export class EventEmitter<TObject = unknown> {
     if (bucket?.size === 0) this.handlers.delete(String(name));
   }
 
-  emit<TName extends MapEventName<TObject>>(
-    name: TName,
-    event: MapEventMap<TObject>[TName],
-  ): void {
+  emit<TName extends MapEventName<TObject>>(name: TName, event: MapEventMap<TObject>[TName]): void {
     for (const handler of this.handlers.get(String(name)) ?? []) {
       (handler as MapEventHandler<MapEventMap<TObject>[TName]>)(event);
     }
   }
 
-  clear(): void { this.handlers.clear(); }
+  clear(): void {
+    this.handlers.clear();
+  }
 }

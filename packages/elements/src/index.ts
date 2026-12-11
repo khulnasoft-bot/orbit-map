@@ -13,19 +13,34 @@ export class OrbitMapElement extends HTMLElement {
     this.style.minHeight ||= '240px';
     void createThreeMap({
       container: this,
-      theme: this.getAttribute('theme') === 'light' ? {
-        name: 'light', background: '#eaf2f8', ocean: '#b8d4e6', land: '#8faeaa', grid: '#7598a8',
-        atmosphere: '#6ba9d1', point: '#075985', arc: '#0e7490', text: '#102a43',
-      } : undefined,
+      theme:
+        this.getAttribute('theme') === 'light'
+          ? {
+              name: 'light',
+              background: '#eaf2f8',
+              ocean: '#b8d4e6',
+              land: '#8faeaa',
+              grid: '#7598a8',
+              atmosphere: '#6ba9d1',
+              point: '#075985',
+              arc: '#0e7490',
+              text: '#102a43',
+            }
+          : undefined,
       atmosphere: this.getAttribute('atmosphere') !== 'false',
       autoRotate: this.getAttribute('auto-rotate') === 'true',
-    }).then((map) => {
-      if (!this.isConnected) { void map.destroy(); return; }
-      this.map = map;
-      this.dispatchEvent(new CustomEvent('orbit-map-ready', { detail: map }));
-    }).catch((error: unknown) => {
-      this.dispatchEvent(new CustomEvent('orbit-map-error', { detail: error }));
-    });
+    })
+      .then((map) => {
+        if (!this.isConnected) {
+          void map.destroy();
+          return;
+        }
+        this.map = map;
+        this.dispatchEvent(new CustomEvent('orbit-map-ready', { detail: map }));
+      })
+      .catch((error: unknown) => {
+        this.dispatchEvent(new CustomEvent('orbit-map-error', { detail: error }));
+      });
     this.observer = new ResizeObserver(() => this.map?.resize());
     this.observer.observe(this);
   }
