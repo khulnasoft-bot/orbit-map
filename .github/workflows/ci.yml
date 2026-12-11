@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,10 +31,12 @@ jobs:
           cache: pnpm
       - run: pnpm run verify:toolchain
       - run: pnpm install --frozen-lockfile
+      # Workspace packages resolve through dist/, so build before typecheck and tests.
+      - run: pnpm run build
       - run: pnpm run format:check
       - run: pnpm run typecheck
       - run: pnpm run test
-      - run: pnpm run build
+      - run: pnpm run test:browser-matrix
       - run: pnpm run verify:packages
       - run: pnpm run smoke:pack
 
@@ -63,4 +66,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm add -Dw playwright --no-frozen-lockfile && pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm exec playwright --version && node --version
       - run: pnpm run verify:browser -- --browser=${{ matrix.browser }}

@@ -4,6 +4,13 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
+import {
+  assertSupportedBrowser,
+  browserLaunchOptions,
+  selectBrowserMode,
+  usesPixelBaseline,
+} from './browser-matrix.mjs';
+
 const BASELINE_PATH = path.resolve('tests/visual-baseline/globe-canvas-980x734.png');
 const MAX_CHANNEL_DELTA = 16;
 const MAX_DIFF_RATIO = 0.02;
@@ -19,6 +26,7 @@ function parseArg(prefix) {
 }
 
 const targetBrowser = parseArg('--browser=') ?? process.env.ORBIT_BROWSER ?? 'chromium';
+assertSupportedBrowser(targetBrowser);
 const updateBaseline = process.argv.includes('--update-baseline');
 const explicitUrl = parseArg('--url=');
 
@@ -304,13 +312,9 @@ async function runWithPlaywrightPackage(targetUrl) {
   const pw = await import('playwright');
   const launcher = pw[targetBrowser];
   if (!launcher) {
-    throw new Error(`Unsupported Playwright browser '${targetBrowser}'.`);
+    throw new Error(`Playwright does not provide a '${targetBrowser}' launcher.`);
   }
-  const launchOptions =
-    targetBrowser === 'chromium'
-      ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] }
-      : {};
-  const browser = await launcher.launch(launchOptions);
+  const browser = await launcher.launch(browserLaunchOptions(targetBrowser));
   const pageErrors = [];
   const consoleErrors = [];
   try {
@@ -341,13 +345,12 @@ async function runWithPlaywrightPackage(targetUrl) {
     assert.ok(canvasInfo.dataUrl.length > 10000);
     assert.match(canvasInfo.status, /^Ready/);
 
-    const visual =
-      targetBrowser === 'chromium'
-        ? await saveOrVerifyCanvasBaseline(
-            (script) => page.evaluate(`(${script})()`),
-            canvasInfo.dataUrl,
-          )
-        : { diffRatio: 0, updated: false };
+    const visual = usesPixelBaseline(targetBrowser)
+      ? await saveOrVerifyCanvasBaseline(
+          (script) => page.evaluate(`(${script})()`),
+          canvasInfo.dataUrl,
+        )
+      : { diffRatio: 0, updated: false };
 
     await page.getByRole('button', { name: /Dhaka POP/ }).click();
     await page.waitForSelector('.details-card svg.recharts-surface');
@@ -406,13 +409,15 @@ try {
     hasPlaywrightPackage = false;
   }
 
-  const visual = hasPlaywrightPackage
-    ? await runWithPlaywrightPackage(targetUrl)
-    : hasBinary('playwright-cli')
-      ? await runWithPlaywrightCli(targetUrl)
-      : (() => {
-          throw new Error('Neither playwright package nor playwright-cli binary is available.');
-        })();
+  const mode = selectBrowserMode({
+    browser: targetBrowser,
+    hasPlaywrightPackage,
+    hasPlaywrightCli: hasBinary('playwright-cli'),
+  });
+  const visual =
+    mode === 'playwright'
+      ? await runWithPlaywrightPackage(targetUrl)
+      : await runWithPlaywrightCli(targetUrl);
 
   console.log(
     `Browser WebGL, pixel baseline (${(visual.diffRatio * 100).toFixed(2)}% diff), Recharts chart, context recovery, and mobile checks passed on ${targetBrowser} for ${targetUrl}.`,

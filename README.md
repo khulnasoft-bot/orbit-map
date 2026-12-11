@@ -46,13 +46,17 @@ Open the Vite URL printed by the dev server. The first demo uses synthetic, clea
 
 ```bash
 pnpm run verify:toolchain
+pnpm install --frozen-lockfile
+pnpm run build                 # first: workspace types resolve through dist/
 pnpm run format:check
 pnpm run typecheck
 pnpm run test
-pnpm run build
-# typecheck + test + build + package verification in one command
+pnpm run test:browser-matrix   # browser-specific policy regression tests
+# toolchain + build + typecheck + tests + package verification in one command
 pnpm run check
 ```
+
+The CI `browser-e2e` matrix runs the full browser verification on Chromium, Firefox, and WebKit; `workflow_dispatch` can re-run that matrix on demand.
 
 ## Package map
 
