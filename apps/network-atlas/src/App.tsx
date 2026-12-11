@@ -16,6 +16,8 @@ import { createThreeSession, type ThreeRendererAdapter } from '@orbit-map/render
 import { darkTheme, lightTheme } from '@orbit-map/themes';
 import type { Object3D } from 'three';
 import { demoManifest, demoNetwork, demoTourStops, parseImportedTopology } from './data.js';
+import { computeNodeLatencyMetrics } from './latency.js';
+import { LatencyChart } from './LatencyChart.js';
 
 export function App() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -154,6 +156,11 @@ export function App() {
 
   const selectedNodeConnections = useMemo(
     () => (selectedNode ? getNodeConnections(dataset, selectedNode.id) : []),
+    [dataset, selectedNode],
+  );
+
+  const selectedNodeLatencyMetrics = useMemo(
+    () => (selectedNode ? computeNodeLatencyMetrics(dataset, selectedNode.id) : []),
     [dataset, selectedNode],
   );
 
@@ -604,6 +611,14 @@ export function App() {
                     {selectedNode.position.lng.toFixed(2)}°
                     {selectedNode.countryCode ? ` · ${selectedNode.countryCode}` : ''}
                   </p>
+                  <LatencyChart
+                    metrics={selectedNodeLatencyMetrics}
+                    themeMode={themeMode}
+                    onSelectPeer={(peerId) => {
+                      const peer = dataset.nodes.find((n) => n.id === peerId);
+                      if (peer) focusNode(peer);
+                    }}
+                  />
                   <div className="details-links-heading">
                     CONNECTED LINKS ({selectedNodeConnections.length})
                   </div>
@@ -611,6 +626,9 @@ export function App() {
                     {selectedNodeConnections.map((edge) => {
                       const peerId = edge.source === selectedNode.id ? edge.target : edge.source;
                       const peer = dataset.nodes.find((n) => n.id === peerId);
+                      const latencyMetric = selectedNodeLatencyMetrics.find(
+                        (m) => m.connectionId === edge.id,
+                      );
                       return (
                         <li key={edge.id}>
                           <button
@@ -619,7 +637,11 @@ export function App() {
                             onClick={() => peer && focusNode(peer)}
                           >
                             <span>{peer?.name ?? peerId}</span>
-                            <span className="feature-meta">{edge.type}</span>
+                            <span className="feature-meta">
+                              {latencyMetric
+                                ? `${latencyMetric.estimatedRttMs.toFixed(1)} ms · ${edge.type}`
+                                : edge.type}
+                            </span>
                           </button>
                         </li>
                       );

@@ -389,7 +389,9 @@ input:focus-visible {
   position: absolute;
   right: 18px;
   top: 18px;
-  width: 270px;
+  width: 328px;
+  max-height: calc(100% - 88px);
+  overflow-y: auto;
   padding: 14px;
   border-radius: 10px;
   border: 1px solid rgba(143, 176, 205, 0.24);
@@ -459,6 +461,70 @@ input:focus-visible {
 .link-chip:hover {
   border-color: #36b8df;
 }
+.latency-section {
+  margin: 10px 0 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(143, 176, 205, 0.14);
+  border-bottom: 1px solid rgba(143, 176, 205, 0.14);
+}
+.latency-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.latency-header .details-links-heading {
+  margin-bottom: 0;
+}
+.latency-kpi {
+  font:
+    9px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #8da6ba;
+}
+.latency-chart-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.latency-footnote {
+  margin: 6px 0 0;
+}
+.latency-tooltip {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(105, 155, 185, 0.3);
+  background: rgba(3, 7, 18, 0.95);
+  color: #e5edf5;
+  font-size: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.latency-tooltip-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.latency-tooltip-meta {
+  font:
+    9px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #7992a8;
+  margin-bottom: 6px;
+}
+.latency-tooltip-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 12px;
+  color: #8da6ba;
+}
+.latency-tooltip-grid strong {
+  text-align: right;
+  color: #e5edf5;
+  font-weight: 600;
+}
 .webgl-fallback {
   position: absolute;
   inset: 24px;
@@ -506,8 +572,20 @@ input:focus-visible {
 .theme-light .muted,
 .theme-light .top-status,
 .theme-light .legend-row,
-.theme-light .details-meta {
+.theme-light .details-meta,
+.theme-light .latency-kpi {
   color: #486581;
+}
+.theme-light .latency-tooltip {
+  background: #ffffff;
+  color: #102a43;
+  border-color: rgba(16, 42, 67, 0.22);
+}
+.theme-light .latency-tooltip-grid {
+  color: #486581;
+}
+.theme-light .latency-tooltip-grid strong {
+  color: #102a43;
 }
 @media (max-width: 760px) {
   .sidebar {
