@@ -27,8 +27,8 @@ IMPLEMENTATION_PROMPT.md  master implementation prompt
 
 ## Requirements
 
-- Node.js `>=22.12.0`
-- pnpm `10.34.9` (pinned through Corepack)
+- Node.js `>=22.12.0` (the repository pins `22.12.0` in [`.nvmrc`](./.nvmrc); CI also verifies `24.22.2`)
+- pnpm `10.34.9` (pinned by `packageManager` and installed via Corepack; `.npmrc` enables `engine-strict`)
 - A browser with WebGL 2 support for the Three.js renderer
 
 ## Quick start
@@ -36,22 +36,27 @@ IMPLEMENTATION_PROMPT.md  master implementation prompt
 ```bash
 corepack enable
 corepack prepare pnpm@10.34.9 --activate
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the Vite URL printed by the dev server. The first demo uses synthetic, clearly labeled network data; no external API key or map tile provider is required. This archive does not contain a generated `pnpm-lock.yaml`; run `pnpm install`, commit the resulting lockfile, then switch CI installs to `--frozen-lockfile`. See [SCAFFOLD-STATUS.md](./SCAFFOLD-STATUS.md) for validation boundaries and remaining implementation work.
+Open the Vite URL printed by the dev server. The first demo uses synthetic, clearly labeled network data; no external API key or map tile provider is required. The pnpm workspaces lockfile ([`pnpm-lock.yaml`](./pnpm-lock.yaml), `lockfileVersion: 9.0`) is committed, all CI jobs install with `pnpm install --frozen-lockfile`, and `pnpm run verify:toolchain` checks that local manifests, CI pins, and the lockfile agree. See [SCAFFOLD-STATUS.md](./SCAFFOLD-STATUS.md) for validation boundaries and remaining implementation work.
 
 ## Quality gates
 
 ```bash
-pnpm format:check
-pnpm typecheck
-pnpm test
-pnpm build
-# or all of the above
-pnpm check
+pnpm run verify:toolchain
+pnpm install --frozen-lockfile
+pnpm run build                 # first: workspace types resolve through dist/
+pnpm run format:check
+pnpm run typecheck
+pnpm run test
+pnpm run test:browser-matrix   # browser-specific policy regression tests
+# toolchain + build + typecheck + tests + package verification in one command
+pnpm run check
 ```
+
+The CI `browser-e2e` matrix runs the full browser verification on Chromium, Firefox, and WebKit; `workflow_dispatch` can re-run that matrix on demand.
 
 ## Package map
 

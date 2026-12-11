@@ -90,11 +90,12 @@ For every task:
 Run the most relevant package tests first, then as appropriate:
 
 ```bash
-pnpm format:check
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm check
+pnpm run verify:toolchain
+pnpm run format:check
+pnpm run typecheck
+pnpm run test
+pnpm run build
+pnpm run check
 ```
 
 If Playwright/browser tests are added, run the browser smoke suite and record the browser/runtime. If a check cannot run, report the exact blocker; do not claim success.

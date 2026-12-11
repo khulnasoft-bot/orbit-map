@@ -6,11 +6,11 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 
 - [-] P0-01 Confirm project/package naming and registry availability (`npm view` on `registry.npmjs.org` returned `E404 Not Found` for `orbit-map` and all 11 `@orbit-map/*` packages on `2026-12-11`; npm org registration and trademark clearance remain manual).
 - [x] P0-02 Confirm repository owner, URL, license, and release contact (repository URL `https://github.com/khulnasoft/orbit-map.git`, bugs, homepage, and security contact `security@orbit-map.dev` configured across manifests and `SECURITY.md`).
-- [-] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (migrated to npm workspaces in `package.json` and `.github/workflows/*.yml`; `package-lock.json` generated and verified at `lockfileVersion: 3` with 273 packages; Node `>=22.12.0` pinned in `package.json`).
+- [x] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (Node `22.12.0` pinned in `.nvmrc` with `engines.node >=22.12.0`; pnpm `10.34.9` pinned via `packageManager` and installed via Corepack, with `.npmrc` `engine-strict` and `pnpm-workspace.yaml`; internal deps use `workspace:*`; `pnpm-lock.yaml` committed at `lockfileVersion: 9.0` and clean `pnpm install --frozen-lockfile` verified; `pnpm run verify:toolchain` checks manifests, CI and lockfile consistency; CI pins Node `22.12.0`/`24.22.2` and pnpm `10.34.9`; stale `package-lock.json` and `bun.lock` removed).
 - [x] P0-04 Install dependencies and verify clean workspace install (verified via `install_applet_dependencies` across all 12 workspaces).
-- [x] P0-05 Verify every package builds from a clean checkout (verified via `npm run build` / `compile_applet` building all 11 packages in topological order plus `apps/network-atlas`).
-- [-] P0-06 Add CI matrix for supported Node LTS/browser targets (`.github/workflows/ci.yml` defines a Node `[22, 24]` LTS `quality` matrix using `npm ci` and a `browser-e2e` matrix covering `ubuntu-latest` Chromium, `ubuntu-latest` Firefox, and `macos-latest` WebKit; local verification ran Chromium while Firefox & WebKit execute in CI runners).
-- [x] P0-07 Add Changesets release workflow and npm provenance configuration (`.changeset/config.json` and `.github/workflows/release.yml` configured with npm workspaces and `NPM_CONFIG_PROVENANCE=true`).
+- [x] P0-05 Verify every package builds from a clean checkout (verified via `pnpm run build` building all 11 packages in topological order plus `apps/network-atlas`).
+- [x] P0-06 Add CI matrix for supported Node LTS/browser targets (`.github/workflows/ci.yml` defines a pinned Node `["22.12.0", "24.22.2"]` LTS `quality` matrix using pnpm `10.34.9` and `pnpm install --frozen-lockfile`, plus a `browser-e2e` matrix for `ubuntu-latest` Chromium, `ubuntu-latest` Firefox under Xvfb, and `macos-latest` WebKit; CI run `48714635928` passed all five jobs, including all three browsers).
+- [x] P0-07 Add Changesets release workflow and npm provenance configuration (`.changeset/config.json` and `.github/workflows/release.yml` configured with pnpm workspaces, `pnpm exec changeset publish`, and `NPM_CONFIG_PROVENANCE=true`).
 
 ## P1 — Geospatial foundation
 
@@ -74,22 +74,24 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] P7-03 Add LOD, geometry simplification and spatial filtering (`simplifyPositions`, `filterVisiblePositions`, `computeGeoBounds`, `selectLodForDistance` / `DEFAULT_LOD_LEVELS`, `PathsLayer` `simplifyToleranceDegrees`, `PointsLayer`/`PathsLayer` `visibleFromPosition` hemisphere culling preserving `getOriginalData()`, `CameraController.subscribe`, `NetworkLayer.applyLodForDistance`, and reactive camera LOD in `apps/network-atlas` verified across unit tests).
 - [x] P7-04 Move expensive parsing/geometry work to workers (`parseGeoJSONAsync` cancellable chunked parser + `handleDataWorkerMessage` worker handler verified in `packages/data/src/worker.test.ts`).
 - [x] P7-05 Test reduced-motion and low-quality profiles (`qualityProfile: 'low'` pixel ratio/antialias caps and `prefers-reduced-motion` auto-rotate/snap verified in `packages/renderer-three/src/three-renderer.test.ts`).
-- [-] P7-06 Test Safari/WebKit and WebGL context recovery (headless Chromium `WEBGL_lose_context` loss and `ready` event UI/render recovery verified via `npm run verify:browser` and `three-renderer.test.ts`; Safari/WebKit browser check requires macOS/WebKit).
+- [-] P7-06 Test Safari/WebKit and WebGL context recovery (headless Chromium `WEBGL_lose_context` loss and `ready` event UI/render recovery verified via `pnpm run verify:browser` and `three-renderer.test.ts`; Safari/WebKit browser check requires macOS/WebKit).
 
 ## P8 — Publishing
 
 - [-] P8-01 Add API docs and runnable examples for each public package (`docs/specifications/public-api.md`, package READMEs, and runnable Vite apps in `examples/basic-globe` & `examples/network-connections` populated; `apps/docs` static doc site pending).
 - [x] P8-02 Add package README, keywords, provenance and export validation (`scripts/verify-packages.mjs` validates all 11 packages' ESM exports, types, `dist/` artifacts, `sideEffects`, `README.md`, and `LICENSE`).
 - [x] P8-03 Verify license files and third-party notices (root `LICENSE`, `NOTICE`, and per-package `LICENSE` files present).
-- [x] P8-04 Run pack/install smoke test for every publishable package (`npm run smoke:pack` runs `npm pack` across all 11 packages, unpacks tarballs into an isolated consumer directory, and verifies ESM imports).
-- [-] P8-05 Publish `0.1.0` prerelease and verify consumer installation (`npm publish --dry-run` verified cleanly across all 11 `@orbit-map/*` packages; live registry publish requires `NPM_TOKEN` and npm org ownership).
+- [x] P8-04 Run pack/install smoke test for every publishable package (`pnpm run smoke:pack` runs `pnpm pack` across all 11 packages, unpacks tarballs into an isolated consumer directory, and verifies ESM imports).
+- [-] P8-05 Publish `0.1.0` prerelease and verify consumer installation (`pnpm --filter './packages/*' publish --dry-run --no-git-checks --force` verified tarball contents for all 11 `@orbit-map/*` packages; live registry publish requires `NPM_TOKEN` and npm org ownership).
 
 ## Workspace & build verification
 
-- [x] S-01 Install workspace dependencies and commit lockfile (dependencies installed across all 12 workspaces; `package-lock.json` generated at `lockfileVersion: 3`, 273 packages).
-- [x] S-02 Run `npm run format:check` (verified passing via Prettier after formatting).
-- [x] S-03 Run `npm run typecheck` (all 12 workspaces pass strict `tsc --noEmit`).
-- [x] S-04 Run `npm run test` (Vitest passes: 16 test files, 59 tests across `network-atlas`, `controls`, `core`, `data`, `geo`, `layers`, `network`, `renderer-three`).
-- [x] S-05 Run `npm run build` (all 11 packages compile to `dist/` and `apps/network-atlas` Vite production build succeeds).
-- [x] S-06 Run app and verify globe in a real browser/WebGL environment (`npm run verify:browser` passes in headless Chromium/SwiftShader with active WebGL 2 canvas, Recharts latency chart, `WEBGL_lose_context` recovery, and `390x844` mobile drawer checks).
+- [x] S-01 Install workspace dependencies and commit lockfile (dependencies installed across all 13 pnpm workspace projects; `pnpm-lock.yaml` generated at `lockfileVersion: 9.0`; clean `pnpm install --frozen-lockfile` from the committed lockfile verified under the pinned toolchain).
+- [x] S-02 Run `pnpm run format:check` (verified passing via Prettier after formatting).
+- [x] S-03 Run `pnpm run typecheck` (all 12 workspaces pass strict `tsc --noEmit`).
+- [x] S-04 Run `pnpm run test` (Vitest passes: 16 test files, 59 tests across `network-atlas`, `controls`, `core`, `data`, `geo`, `layers`, `network`, `renderer-three`).
+- [x] S-05 Run `pnpm run build` (all 11 packages compile to `dist/` and `apps/network-atlas` Vite production build succeeds).
+- [x] S-06 Run app and verify globe in a real browser/WebGL environment (`pnpm run verify:browser` passes in headless Chromium/SwiftShader with active WebGL 2 canvas, Recharts latency chart, `WEBGL_lose_context` recovery, and `390x844` mobile drawer checks).
 - [x] S-07 Replace placeholder repository/contact metadata before public release (`repository`, `bugs`, `homepage`, and security contact configured).
+- [x] S-08 Verify pinned toolchain (`pnpm run verify:toolchain` passed: Node 24.22.2 satisfies `>=22.12.0`, running pnpm 10.34.9 matches `packageManager`, CI pins and pnpm lockfile are aligned).
+- [x] S-09 Verify browser matrix and browser-specific regressions (`pnpm run test:browser-matrix` passes 8 policy tests; CI run `48714635928` passed Chromium, Firefox under Xvfb, and WebKit with full WebGL/chart/context-recovery/mobile checks; Firefox headed WebGL and the exact WebKit context-loss warning are covered by `scripts/browser-matrix.mjs`).

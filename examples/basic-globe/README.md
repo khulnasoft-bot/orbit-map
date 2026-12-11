@@ -1,6 +1,6 @@
 # Basic Globe Example
 
-After building the workspace (`npm run build`), create a Vite application and install `@orbit-map/renderer-three`, `@orbit-map/layers`, and `@orbit-map/themes`:
+After building the workspace (`pnpm run build`), create a Vite application and install `@orbit-map/renderer-three`, `@orbit-map/layers`, and `@orbit-map/themes`:
 
 ```ts
 import { createThreeSession } from '@orbit-map/renderer-three';

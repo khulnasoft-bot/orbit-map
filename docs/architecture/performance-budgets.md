@@ -12,7 +12,7 @@ Every report records browser version, OS, GPU, viewport, DPR, profile (quality/p
 
 ## Recorded CPU geometry-batching baseline (Node.js)
 
-Measured via `npm run benchmark` (`scripts/benchmark.mjs`) on Node.js `v22.23.5` (`linux-x64`), synthetic fixture seed `42`, `ArcsLayer` segments `16`, headless render context (CPU buffer build + unmount cleanup only; browser GPU frame times remain to be measured):
+Measured via `pnpm run benchmark` (`scripts/benchmark.mjs`) on Node.js `v22.23.5` (`linux-x64`), synthetic fixture seed `42`, `ArcsLayer` segments `16`, headless render context (CPU buffer build + unmount cleanup only; browser GPU frame times remain to be measured):
 
 | Scenario          | `PointsLayer.mount` | Point vertices | `ArcsLayer.mount` | Arc vertices | Retained objects after unmount |
 | ----------------- | ------------------- | -------------- | ----------------- | ------------ | ------------------------------ |

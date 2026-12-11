@@ -4,9 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Keep these pins in sync with .nvmrc, .npmrc, packageManager and pnpm-workspace.yaml.
+env:
+  PNPM_VERSION: 10.34.9
 
 jobs:
   quality:
@@ -14,20 +19,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [22, 24]
+        node-version: ['22.12.0', '24.22.2']
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run test
-      - run: npm run build
-      - run: npm run verify:packages
-      - run: npm run smoke:pack
+          cache: pnpm
+      - run: pnpm run verify:toolchain
+      - run: pnpm install --frozen-lockfile
+      # Workspace packages resolve through dist/, so build before typecheck and tests.
+      - run: pnpm run build
+      - run: pnpm run format:check
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run test:browser-matrix
+      - run: pnpm run verify:packages
+      - run: pnpm run smoke:pack
 
   browser-e2e:
     needs: quality
@@ -44,11 +55,22 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm install --no-save playwright && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run verify:browser -- --browser=${{ matrix.browser }}
+          node-version: 22.12.0
+          cache: pnpm
+      - run: pnpm run verify:toolchain
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm add -Dw playwright && pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm exec playwright --version && node --version
+      # Headless Firefox on Linux refuses WebGL; headed Firefox under Xvfb gets software WebGL.
+      - name: Verify browser (Chromium/WebKit)
+        if: matrix.browser != 'firefox'
+        run: pnpm run verify:browser -- --browser=${{ matrix.browser }}
+      - name: Verify browser (Firefox under Xvfb)
+        if: matrix.browser == 'firefox'
+        run: xvfb-run -a pnpm run verify:browser -- --browser=firefox

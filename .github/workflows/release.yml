@@ -9,22 +9,30 @@ permissions:
   pull-requests: write
   id-token: write
 
+# Keep these pins in sync with .nvmrc, .npmrc, packageManager and pnpm-workspace.yaml.
+env:
+  PNPM_VERSION: 10.34.9
+
 jobs:
   changesets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.12.0
           registry-url: https://registry.npmjs.org
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run verify:packages
+          cache: pnpm
+      - run: pnpm run verify:toolchain
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run verify:packages
       - uses: changesets/action@v1
         with:
-          publish: npx changeset publish
+          publish: pnpm exec changeset publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
