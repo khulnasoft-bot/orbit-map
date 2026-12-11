@@ -48,10 +48,19 @@ jobs:
         include:
           - os: ubuntu-latest
             browser: chromium
+            verifyArgs: '--browser=chromium'
           - os: ubuntu-latest
             browser: firefox
+            verifyArgs: '--browser=firefox'
           - os: macos-latest
             browser: webkit
+            verifyArgs: '--browser=webkit'
+          - os: ubuntu-latest
+            browser: chromium
+            verifyArgs: '--browser=chromium --device=pixel-7'
+          - os: macos-latest
+            browser: webkit
+            verifyArgs: '--browser=webkit --device=iphone-15'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -68,9 +77,9 @@ jobs:
       - run: pnpm add -Dw playwright && pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm exec playwright --version && node --version
       # Headless Firefox on Linux refuses WebGL; headed Firefox under Xvfb gets software WebGL.
-      - name: Verify browser (Chromium/WebKit)
+      - name: Verify browser (Chromium/WebKit, incl. emulated devices)
         if: matrix.browser != 'firefox'
-        run: pnpm run verify:browser -- --browser=${{ matrix.browser }}
+        run: pnpm run verify:browser -- ${{ matrix.verifyArgs }}
       - name: Verify browser (Firefox under Xvfb)
         if: matrix.browser == 'firefox'
-        run: xvfb-run -a pnpm run verify:browser -- --browser=firefox
+        run: xvfb-run -a pnpm run verify:browser -- ${{ matrix.verifyArgs }}

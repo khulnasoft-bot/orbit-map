@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  DEVICE_PROFILES,
   SUPPORTED_BROWSERS,
   allowedConsoleErrors,
+  assertDeviceBrowserMatches,
   assertSupportedBrowser,
   browserLaunchOptions,
   isSupportedBrowser,
+  resolveDeviceProfile,
   selectBrowserMode,
   usesPixelBaseline,
 } from './browser-matrix.mjs';
@@ -117,5 +120,30 @@ describe('browser matrix policy', () => {
         }),
       /Neither playwright package nor playwright-cli binary/,
     );
+  });
+
+  it('defines representative iOS and Android profiles with matching engines', () => {
+    assert.deepEqual(Object.keys(DEVICE_PROFILES), ['iphone-15', 'pixel-7']);
+    assert.deepEqual(resolveDeviceProfile('iphone-15'), {
+      device: 'iPhone 15',
+      browser: 'webkit',
+      platform: 'darwin',
+    });
+    assert.deepEqual(resolveDeviceProfile('pixel-7'), {
+      device: 'Pixel 7',
+      browser: 'chromium',
+      platform: 'linux',
+    });
+    assert.doesNotThrow(() =>
+      assertDeviceBrowserMatches(resolveDeviceProfile('iphone-15'), 'webkit'),
+    );
+    assert.doesNotThrow(() =>
+      assertDeviceBrowserMatches(resolveDeviceProfile('pixel-7'), 'chromium'),
+    );
+    assert.throws(
+      () => assertDeviceBrowserMatches(resolveDeviceProfile('pixel-7'), 'firefox'),
+      /requires chromium/,
+    );
+    assert.throws(() => resolveDeviceProfile('ipad'), /Unknown device profile/);
   });
 });
