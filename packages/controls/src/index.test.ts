@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFitPose } from './index.js';
+import { computeFitPose, selectLodForDistance } from './index.js';
 
 describe('computeFitPose', () => {
   it('centers on a single position at a bounded distance', () => {
@@ -31,5 +31,18 @@ describe('computeFitPose', () => {
   it('rejects empty inputs and invalid padding', () => {
     expect(() => computeFitPose([])).toThrow(RangeError);
     expect(() => computeFitPose([{ lat: 0, lng: 0 }], { padding: 0 })).toThrow(RangeError);
+  });
+});
+
+describe('selectLodForDistance', () => {
+  it('selects finer arc segments and lower simplification tolerances at closer distances', () => {
+    const close = selectLodForDistance(1.8);
+    const mid = selectLodForDistance(3.0);
+    const far = selectLodForDistance(6.0);
+    expect(close.arcSegments).toBeGreaterThan(mid.arcSegments);
+    expect(mid.arcSegments).toBeGreaterThan(far.arcSegments);
+    expect(close.simplifyToleranceDegrees).toBe(0);
+    expect(far.simplifyToleranceDegrees).toBeGreaterThan(mid.simplifyToleranceDegrees);
+    expect(() => selectLodForDistance(0)).toThrow(RangeError);
   });
 });

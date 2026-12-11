@@ -1,4 +1,5 @@
 import type { MapLayer, RenderContext } from '@orbit-map/core';
+import { selectLodForDistance, type LodLevel } from '@orbit-map/controls';
 import type { Object3D } from 'three';
 import type { ArcFeature, PathFeature, PointFeature } from '@orbit-map/layers';
 import {
@@ -44,6 +45,7 @@ export class NetworkLayer implements MapLayer<Object3D> {
   private readonly paths: PathLayerImpl;
   private mounted = false;
   private selectedFeatureId: string | null = null;
+  private currentLod: LodLevel | null = null;
 
   constructor(options: NetworkLayerOptions) {
     validateNetworkDataset(options.data);
@@ -75,6 +77,21 @@ export class NetworkLayer implements MapLayer<Object3D> {
 
   getSelectedFeatureId(): string | null {
     return this.selectedFeatureId;
+  }
+
+  getCurrentLod(): LodLevel | null {
+    return this.currentLod;
+  }
+
+  applyLodForDistance(distance: number): LodLevel {
+    const next = selectLodForDistance(distance);
+    if (this.currentLod && this.currentLod.maxDistance === next.maxDistance) {
+      return this.currentLod;
+    }
+    this.currentLod = next;
+    this.arcs.setStyle({ segments: next.arcSegments });
+    this.paths.setStyle({ simplifyToleranceDegrees: next.simplifyToleranceDegrees });
+    return next;
   }
 
   setSelectedFeature(featureId: string | null): void {

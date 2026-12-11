@@ -201,3 +201,4 @@ export function validateDatasetManifest(value: unknown): asserts value is Datase
 }
 
 export * from './snapshot.js';
+export * from './worker.js';

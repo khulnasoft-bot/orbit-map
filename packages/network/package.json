@@ -25,6 +25,7 @@
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist',{recursive:true,force:true}))\""
   },
   "dependencies": {
+    "@orbit-map/controls": "*",
     "@orbit-map/core": "*",
     "@orbit-map/geo": "*",
     "@orbit-map/layers": "*"

@@ -20,6 +20,8 @@ export interface PointLayerStyle {
   readonly color?: string;
   readonly size?: number;
   readonly opacity?: number;
+  readonly visibleFromPosition?: GeoPosition;
+  readonly maxAngularDistanceDegrees?: number;
 }
 
 export interface ArcLayerStyle {
@@ -40,6 +42,9 @@ export interface PathLayerStyle {
   readonly color?: string;
   readonly opacity?: number;
   readonly radius?: number;
+  readonly simplifyToleranceDegrees?: number;
+  readonly visibleFromPosition?: GeoPosition;
+  readonly maxAngularDistanceDegrees?: number;
 }
 
 export interface PolygonFeature {
@@ -88,4 +93,39 @@ export interface RingLayerStyle {
   readonly segments?: number;
   readonly radius?: number;
   readonly animate?: boolean;
+}
+
+export interface ParticleFeature {
+  readonly id: string;
+  readonly source: GeoPosition;
+  readonly target: GeoPosition;
+  readonly speed?: number;
+  readonly phase?: number;
+  readonly height?: number;
+  readonly color?: string;
+}
+
+export interface ParticleLayerStyle {
+  readonly color?: string;
+  readonly size?: number;
+  readonly opacity?: number;
+  readonly speed?: number;
+  readonly height?: number;
+  readonly animate?: boolean;
+}
+
+export interface HeatmapFeature {
+  readonly id: string;
+  readonly position: GeoPosition;
+  readonly weight?: number;
+}
+
+export interface HeatmapLayerStyle {
+  readonly lowColor?: string;
+  readonly midColor?: string;
+  readonly highColor?: string;
+  readonly size?: number;
+  readonly opacity?: number;
+  readonly radius?: number;
+  readonly maxWeight?: number;
 }

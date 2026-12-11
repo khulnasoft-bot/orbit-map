@@ -107,6 +107,7 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
   private pointerDownPos: { x: number; y: number } | null = null;
   private lastHoveredFeatureId: string | null = null;
   private cleanupListeners: (() => void) | null = null;
+  private readonly cameraListeners = new Set<(pose: CameraPose) => void>();
 
   private readonly cameraController: CameraController = {
     getPose: () => this.getCameraPose(),
@@ -118,8 +119,15 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
     reset: (opts) => {
       this.setCameraPose(this.options.initialPose ?? DEFAULT_CAMERA_POSE, opts);
     },
+    subscribe: (listener) => {
+      this.cameraListeners.add(listener);
+      return () => {
+        this.cameraListeners.delete(listener);
+      };
+    },
     dispose: () => {
       this.activeTransition = null;
+      this.cameraListeners.clear();
     },
   };
 
@@ -317,12 +325,22 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
       }
     };
 
+    const onControlsChange = () => {
+      this.notifyCameraListeners();
+    };
+    const controlsWithEvents = this.controls as OrbitControls & {
+      addEventListener?: (type: string, fn: () => void) => void;
+      removeEventListener?: (type: string, fn: () => void) => void;
+    };
+    controlsWithEvents.addEventListener?.('change', onControlsChange);
+
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
     this.cleanupListeners = () => {
+      controlsWithEvents.removeEventListener?.('change', onControlsChange);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointermove', onPointerMove);
@@ -378,6 +396,7 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
     this.atmosphereMaterial = null;
     this.container = null;
     this.userObjects.length = 0;
+    this.cameraListeners.clear();
     this.emitEvent = null;
   }
 
@@ -435,6 +454,7 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
       this.camera.position.copy(endPos);
       this.camera.lookAt(0, 0, 0);
       this.controls?.update();
+      this.notifyCameraListeners();
       return;
     }
     this.activeTransition = {
@@ -443,6 +463,15 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
       startTime: typeof performance !== 'undefined' ? performance.now() : 0,
       durationMs,
     };
+    this.notifyCameraListeners();
+  }
+
+  private notifyCameraListeners(): void {
+    if (this.cameraListeners.size === 0) return;
+    const pose = this.getCameraPose();
+    for (const listener of this.cameraListeners) {
+      listener(pose);
+    }
   }
 
   private pickFeatureAtClientPoint(clientX: number, clientY: number): string | null {

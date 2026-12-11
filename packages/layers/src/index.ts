@@ -5,4 +5,6 @@ export * from './paths-layer.js';
 export * from './polygons-layer.js';
 export * from './labels-layer.js';
 export * from './rings-layer.js';
+export * from './particles-layer.js';
+export * from './heatmap-layer.js';
 export * from './benchmark.js';

@@ -1,10 +1,10 @@
 # @orbit-map/layers
 
-Three.js-backed reusable point and arc visualization layers.
+Three.js-backed reusable geospatial visualization layers.
 
 Status: pre-release `0.1.0`. See the root README and `AGENTS.md` for repository-wide conventions.
 
-Exports include `PointsLayer`, `ArcsLayer` for schematic great-circle links, and `PathsLayer` for supplied geographic route geometry. A route layer never fabricates a physical route from two endpoints.
+Exports include `PointsLayer`, `ArcsLayer` for schematic great-circle links, `PathsLayer` for supplied geographic route geometry (with optional `simplifyToleranceDegrees` render simplification that keeps `getOriginalData()` intact), `PolygonsLayer`, `LabelsLayer` (`declutterLabels`), `RingsLayer`, `ParticlesLayer`, and `HeatmapLayer`. A route layer never fabricates a physical route from two endpoints.
 
 ## Peer requirements
 

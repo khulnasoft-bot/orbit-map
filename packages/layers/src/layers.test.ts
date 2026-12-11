@@ -58,6 +58,31 @@ describe('PointsLayer', () => {
     expect(added).toHaveLength(0);
     layer.dispose();
   });
+
+  it('culls back-hemisphere points via visibleFromPosition while preserving getOriginalData and picking indices', () => {
+    const { added, context } = createContext();
+    const layer = new PointsLayer({
+      id: 'filtered-nodes',
+      data: [
+        { id: 'front', position: { lat: 0, lng: 0 } },
+        { id: 'back', position: { lat: 0, lng: 180 } },
+      ],
+      style: { visibleFromPosition: { lat: 0, lng: 0 }, maxAngularDistanceDegrees: 95 },
+    });
+    layer.mount(context);
+    const mesh = added[0] as Points<BufferGeometry, PointsMaterial>;
+    expect(mesh.geometry.getAttribute('position').count).toBe(1);
+    expect(mesh.userData.orbitMapFeatureIds).toEqual(['front']);
+    expect(layer.getFeatureIdAt(0)).toBe('front');
+    expect(layer.getOriginalData()).toHaveLength(2);
+
+    layer.setStyle({ visibleFromPosition: { lat: 0, lng: 180 } });
+    expect(mesh.userData.orbitMapFeatureIds).toEqual(['back']);
+    expect(layer.getFeatureIdAt(0)).toBe('back');
+
+    layer.unmount(context);
+    layer.dispose();
+  });
 });
 
 describe('ArcsLayer', () => {

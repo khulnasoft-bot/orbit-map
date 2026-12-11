@@ -103,6 +103,12 @@ describe('network topology', () => {
     layer.setSelectedFeature(null);
     expect(layer.getSelectedFeatureId()).toBeNull();
 
+    const farLod = layer.applyLodForDistance(5.5);
+    expect(layer.getCurrentLod()).toEqual(farLod);
+    expect(layer.applyLodForDistance(5.0)).toBe(farLod);
+    const closeLod = layer.applyLodForDistance(1.6);
+    expect(closeLod.arcSegments).toBeGreaterThan(farLod.arcSegments);
+
     layer.unmount(context);
     layer.dispose();
     expect(objects).toHaveLength(0);

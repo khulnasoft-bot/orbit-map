@@ -2,6 +2,12 @@
 
 Network topology models, validation, graph helpers, and a composite visualization layer.
 
+## Exports
+
+- Models & validation: `NetworkNode`, `NetworkConnection`, `NetworkDataset`, `validateNetworkDataset`
+- Graph & search helpers: `getConnectedNodeIds`, `getNodeConnections`, `getConnectedSubgraph`, `searchNetworkFeatures`
+- Visualization layer: `NetworkLayer` (`setNodesVisible`, `setConnectionsVisible`, `setSelectedFeature`, `applyLodForDistance`, `getCurrentLod`)
+
 Status: pre-release `0.1.0`. See the root README and `AGENTS.md` for repository-wide conventions.
 
 ## Peer requirements

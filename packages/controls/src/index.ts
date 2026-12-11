@@ -22,7 +22,38 @@ export interface CameraController {
     options?: { readonly padding?: number; readonly durationMs?: number },
   ): void;
   reset?(options?: { readonly durationMs?: number }): void;
+  subscribe?(listener: (pose: CameraPose) => void): () => void;
   dispose(): void;
+}
+
+export interface LodLevel {
+  readonly maxDistance: number;
+  readonly simplifyToleranceDegrees: number;
+  readonly arcSegments: number;
+}
+
+export const DEFAULT_LOD_LEVELS: readonly LodLevel[] = [
+  { maxDistance: 2.2, simplifyToleranceDegrees: 0, arcSegments: 64 },
+  { maxDistance: 3.8, simplifyToleranceDegrees: 0.08, arcSegments: 40 },
+  { maxDistance: Infinity, simplifyToleranceDegrees: 0.25, arcSegments: 24 },
+];
+
+export function selectLodForDistance(
+  distance: number,
+  levels: readonly LodLevel[] = DEFAULT_LOD_LEVELS,
+): LodLevel {
+  if (!Number.isFinite(distance) || distance <= 0) {
+    throw new RangeError('Camera distance must be a positive finite number.');
+  }
+  if (levels.length === 0) {
+    throw new RangeError('LOD levels must contain at least one entry.');
+  }
+  for (const level of levels) {
+    if (distance <= level.maxDistance) {
+      return level;
+    }
+  }
+  return levels[levels.length - 1]!;
 }
 
 export const DEFAULT_CAMERA_POSE: CameraPose = {

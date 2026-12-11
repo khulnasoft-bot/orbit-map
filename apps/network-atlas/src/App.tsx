@@ -44,6 +44,7 @@ export function App() {
   const [status, setStatus] = useState('Initializing globe…');
   const [webglError, setWebglError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const nodesVisibleRef = useRef(true);
   const linksVisibleRef = useRef(true);
@@ -55,6 +56,7 @@ export function App() {
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
+    let unsubscribeCamera: (() => void) | undefined;
 
     void createThreeSession({
       container: host,
@@ -75,7 +77,12 @@ export function App() {
         await session.map.addLayer(layer);
         layer.setNodesVisible(nodesVisibleRef.current);
         layer.setConnectionsVisible(linksVisibleRef.current);
+        layer.applyLodForDistance(session.camera.getPose().distance);
         layerRef.current = layer;
+
+        unsubscribeCamera = session.camera.subscribe?.((pose) => {
+          layerRef.current?.applyLodForDistance(pose.distance);
+        });
 
         session.map.on('feature:click', ({ featureId }) => {
           setSelectedFeatureId(featureId);
@@ -89,6 +96,12 @@ export function App() {
           setStatus(error.message);
           setAnnouncement(error.message);
         });
+
+        if (cancelled) {
+          unsubscribeCamera?.();
+          await session.map.destroy();
+          return;
+        }
 
         setWebglError(null);
         setStatus(`Ready · ${manifest.dataKind} topology`);
@@ -107,6 +120,7 @@ export function App() {
 
     return () => {
       cancelled = true;
+      unsubscribeCamera?.();
       void mapRef.current?.destroy();
       mapRef.current = null;
       rendererRef.current = null;
@@ -255,6 +269,9 @@ export function App() {
       await map.addLayer(layer);
       layer.setNodesVisible(nodesVisibleRef.current);
       layer.setConnectionsVisible(linksVisibleRef.current);
+      if (cameraRef.current) {
+        layer.applyLodForDistance(cameraRef.current.getPose().distance);
+      }
       layerRef.current = layer;
       if (nextDataset.nodes.length > 0) {
         cameraRef.current?.fitPositions(
@@ -351,10 +368,23 @@ export function App() {
         <button type="button" className="reset-button" onClick={handleResetView}>
           Reset view
         </button>
+        <button
+          type="button"
+          className="reset-button mobile-menu-toggle"
+          aria-expanded={mobileSidebarOpen}
+          aria-controls="atlas-sidebar"
+          onClick={() => setMobileSidebarOpen((open) => !open)}
+        >
+          {mobileSidebarOpen ? 'Hide controls' : 'Controls'}
+        </button>
       </header>
 
       <div className="workspace">
-        <aside className="sidebar" aria-label="Map controls and topology browser">
+        <aside
+          id="atlas-sidebar"
+          className={`sidebar ${mobileSidebarOpen ? 'is-mobile-open' : ''}`}
+          aria-label="Map controls and topology browser"
+        >
           <div className="eyebrow">VISUALIZATION</div>
           <h1>Global network</h1>
           <p className="muted">Explore an illustrative network topology on a 3D globe.</p>

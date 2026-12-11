@@ -7,7 +7,7 @@ import {
   type Object3D,
 } from 'three';
 import type { MapLayer, RenderContext } from '@orbit-map/core';
-import { geoToCartesian } from '@orbit-map/geo';
+import { filterVisiblePositions, geoToCartesian, simplifyPositions } from '@orbit-map/geo';
 import type { PathFeature, PathLayerStyle } from './types.js';
 
 export interface PathsLayerOptions {
@@ -30,6 +30,10 @@ export class PathsLayer implements MapLayer<Object3D> {
     this.id = options.id;
     this.data = options.data;
     this.style = options.style ?? {};
+  }
+
+  getOriginalData(): readonly PathFeature[] {
+    return this.data;
   }
 
   mount(context: RenderContext<Object3D>): void {
@@ -98,12 +102,38 @@ export class PathsLayer implements MapLayer<Object3D> {
     const defaultColor = new Color(this.style.color ?? '#f2b66d');
     const scratchColor = new Color();
 
-    const prepared = data.map((path) => {
+    const tolerance = this.style.simplifyToleranceDegrees ?? 0;
+    if (!Number.isFinite(tolerance) || tolerance < 0) {
+      throw new RangeError('simplifyToleranceDegrees must be a non-negative finite number.');
+    }
+
+    const cameraFocus = this.style.visibleFromPosition;
+    const maxRadians = ((this.style.maxAngularDistanceDegrees ?? 100) * Math.PI) / 180;
+
+    const prepared: Array<{
+      path: PathFeature;
+      points: ReturnType<typeof geoToCartesian>[];
+    }> = [];
+
+    for (const path of data) {
       if (path.points.length < 2) {
         throw new RangeError(`Path '${path.id}' must contain at least two positions.`);
       }
-      return { path, points: path.points.map((position) => geoToCartesian(position, radius)) };
-    });
+      if (
+        cameraFocus &&
+        filterVisiblePositions(path.points, (pos) => pos, cameraFocus, maxRadians).length === 0
+      ) {
+        continue;
+      }
+      const renderPositions =
+        tolerance > 0 && path.points.length > 2
+          ? simplifyPositions(path.points, tolerance)
+          : path.points;
+      prepared.push({
+        path,
+        points: renderPositions.map((position) => geoToCartesian(position, radius)),
+      });
+    }
 
     let segmentCount = 0;
     for (const item of prepared) {

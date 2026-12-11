@@ -83,4 +83,39 @@ describe('PathsLayer', () => {
     layer.dispose();
     expect(state.objects).toHaveLength(0);
   });
+
+  it('simplifies render geometry when simplifyToleranceDegrees > 0 while preserving original route geometry', () => {
+    const rawPoints = [
+      { lat: 0, lng: 0 },
+      { lat: 0.02, lng: 2 },
+      { lat: 0.01, lng: 4 },
+      { lat: 0, lng: 6 },
+    ] as const;
+
+    const layer = new PathsLayer({
+      id: 'lod-path',
+      data: [{ id: 'cable-lod', points: rawPoints }],
+      style: { simplifyToleranceDegrees: 0.1 },
+    });
+    const state = context();
+    layer.mount(state.value);
+
+    const object = state.objects[0] as LineSegments<BufferGeometry, LineBasicMaterial>;
+    // Simplified straight chord produces 1 segment (2 vertices) instead of 3 segments (6 vertices).
+    expect(object.geometry.getAttribute('position').count).toBe(2);
+    // Original un-simplified route points remain intact.
+    expect(layer.getOriginalData()[0]?.points).toHaveLength(4);
+
+    // Restoring tolerance to 0 rebuilds full detail from original geometry.
+    layer.setStyle({ simplifyToleranceDegrees: 0 });
+    expect(object.geometry.getAttribute('position').count).toBe(6);
+
+    // Spatial culling excludes opposite-hemisphere paths while retaining getOriginalData().
+    layer.setStyle({ visibleFromPosition: { lat: 0, lng: 180 }, maxAngularDistanceDegrees: 90 });
+    expect(object.geometry.getAttribute('position').count).toBe(0);
+    expect(layer.getOriginalData()).toHaveLength(1);
+
+    layer.unmount(state.value);
+    layer.dispose();
+  });
 });
