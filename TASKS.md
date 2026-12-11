@@ -65,7 +65,7 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] P6-03 Add theme/effects controls and legend (dark/light theme, atmosphere, auto-rotate toggles, and feature legend implemented).
 - [x] P6-04 Add guided tour and camera bookmarks (tour stops, Prev/Play-Pause/Next controls, and smooth fly-to implemented in `apps/network-atlas/src/App.tsx`).
 - [x] P6-05 Add data import, export and source attribution UI (local `.json`/`.geojson` import with 5 MiB guard, PNG export via `@orbit-map/export`, restore demo, and provenance card implemented).
-- [-] P6-06 Add responsive/mobile interaction behavior (CSS breakpoints, wrapping mobile topbar, collapsible mobile controls drawer toggle, `touch-action: none` canvas handling, and `390x844` zero-overflow Playwright verification passing; physical mobile touch hardware check pending).
+- [-] P6-06 Add responsive/mobile interaction behavior (CSS breakpoints, wrapping mobile topbar, collapsible mobile controls drawer, `touch-action: none` canvas handling, `390x844` zero-overflow check, and emulated iPhone 15/WebKit + Pixel 7/Chromium touch checks passing in CI run `48716592594`; physical iOS Safari and Android Chrome hardware validation remains blocked by device availability — see `docs/responsive-mobile-testing.md`).
 
 ## P7 — Performance and reliability
 
@@ -94,4 +94,5 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] S-06 Run app and verify globe in a real browser/WebGL environment (`pnpm run verify:browser` passes in headless Chromium/SwiftShader with active WebGL 2 canvas, Recharts latency chart, `WEBGL_lose_context` recovery, and `390x844` mobile drawer checks).
 - [x] S-07 Replace placeholder repository/contact metadata before public release (`repository`, `bugs`, `homepage`, and security contact configured).
 - [x] S-08 Verify pinned toolchain (`pnpm run verify:toolchain` passed: Node 24.22.2 satisfies `>=22.12.0`, running pnpm 10.34.9 matches `packageManager`, CI pins and pnpm lockfile are aligned).
-- [x] S-09 Verify browser matrix and browser-specific regressions (`pnpm run test:browser-matrix` passes 8 policy tests; CI run `48714635928` passed Chromium, Firefox under Xvfb, and WebKit with full WebGL/chart/context-recovery/mobile checks; Firefox headed WebGL and the exact WebKit context-loss warning are covered by `scripts/browser-matrix.mjs`).
+- [x] S-09 Verify browser matrix and browser-specific regressions (`pnpm run test:browser-matrix` passes 9 policy tests; CI run `48716592594` passed all seven jobs, including Chromium, Firefox under Xvfb, WebKit, and emulated iPhone 15 / Pixel 7 device profiles; Firefox headed WebGL and the exact WebKit context-loss warning are covered by `scripts/browser-matrix.mjs`).
+- [x] S-10 Verify emulated mobile device profiles (CI run `48716592594` passed touch, drawer, theme toggle, feature tap, canvas, and zero-overflow checks for `devices['iPhone 15']` on WebKit 27.2 and `devices['Pixel 7']` on Chrome for Testing 160.0.8195.19; tested profiles recorded in `docs/responsive-mobile-testing.md`).
