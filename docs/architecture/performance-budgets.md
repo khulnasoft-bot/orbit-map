@@ -27,3 +27,27 @@ Measured in headless Chromium (`playwright-cli`) against `apps/network-atlas` (`
 - Sample window: 59 `requestAnimationFrame` intervals
 - Frame time: `avg 114.12 ms`, `p50 116.70 ms`, `p95 133.40 ms` (`~8.8 FPS` under software SwiftShader rasterization; hardware GPU FPS on physical devices remains to be measured)
 - JS heap used (`performance.memory`): `40.15 MB`
+
+## Hardware GPU baseline harness (ready; no hardware result recorded yet)
+
+`pnpm run measure:gpu` captures frame-time p50/p95/average and FPS, CPU task/script/layout durations (Chromium CDP) or long-task totals, JS heap, unmasked GPU renderer/vendor, and live WebGL allocation counters (buffers, textures, programs, shaders, framebuffers) for any served OrbitMap page. It starts the built app's Vite preview unless `--url` is supplied. The harness removes Chromium's SwiftShader flags, so run it headed on a machine with a hardware GPU:
+
+```bash
+pnpm add -Dw playwright
+pnpm exec playwright install chromium
+pnpm run build
+pnpm run measure:gpu -- --browser=chromium --scenario=demo --duration-ms=10000 --headed \
+  --output=/tmp/gpu-hardware-chromium.json
+```
+
+Other flags: `--browser=firefox|webkit`, `--url=<served app>`, `--profile=<name>`, `--scenario=<label>`, `--duration-ms=<positive number>`. Harness logic is covered by `pnpm run test:gpu-harness`.
+
+**Status:** no physical hardware GPU was available in the agent or CI environment on 2026-12-11. CI run `48718306318` passed the `gpu-harness-smoke` job with headless Chromium/SwiftShader (41 frame samples, p50 `16.70 ms`, p95 `50.00 ms`, JS heap `10.11 MB`) to verify the instrumentation only; those numbers are software-rasterized and must not be reported as hardware results. P7-02 remains open until the table below is filled from a real device.
+
+### Hardware results table (fill after running on representative hardware)
+
+| Device / OS                        | GPU (unmasked renderer) | Browser / version | Viewport / DPR | Scenario / profile | Frame p50 ms | Frame p95 ms | FPS (p50) | CPU task ms | Heap MB | Live GPU buffers / textures / programs |
+| ---------------------------------- | ----------------------- | ----------------- | -------------- | ------------------ | ------------ | ------------ | --------- | ----------- | ------- | -------------------------------------- |
+| Pending — no physical GPU measured |                         |                   |                |                    |              |              |           |             |         |                                        |
+
+Compare each completed row with the software baselines above and with the required scenarios table at the top of this document. Record deltas rather than setting a universal FPS gate; define thresholds only after representative hardware has been measured.

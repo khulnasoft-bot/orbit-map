@@ -83,3 +83,22 @@ jobs:
       - name: Verify browser (Firefox under Xvfb)
         if: matrix.browser == 'firefox'
         run: xvfb-run -a pnpm run verify:browser -- ${{ matrix.verifyArgs }}
+
+  # Smoke-tests the harness only. Headless Chromium uses SwiftShader; this is NOT a hardware GPU baseline.
+  gpu-harness-smoke:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+      - run: pnpm run verify:toolchain
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm add -Dw playwright && pnpm exec playwright install --with-deps chromium
+      - run: pnpm run measure:gpu -- --browser=chromium --duration-ms=2000 --scenario=harness-smoke
