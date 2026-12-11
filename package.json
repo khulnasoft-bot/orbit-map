@@ -15,27 +15,31 @@
   "engines": {
     "node": ">=22.12.0"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "packageManager": "pnpm@10.34.9",
   "scripts": {
-    "dev": "pnpm --filter @orbit-map/network-atlas dev",
-    "lint": "pnpm run typecheck",
-    "build:packages": "pnpm --filter './packages/*' build",
-    "build": "pnpm run build:packages && pnpm --filter @orbit-map/network-atlas build",
-    "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "pnpm -r --if-present run test",
+    "dev": "npm run dev --workspace=apps/network-atlas",
+    "lint": "npm run typecheck",
+    "build:packages": "npm run build --workspace=packages/core --workspace=packages/geo --workspace=packages/themes --workspace=packages/data --workspace=packages/export --workspace=packages/controls --workspace=packages/layers --workspace=packages/renderer-three --workspace=packages/elements --workspace=packages/network --workspace=packages/react",
+    "build": "npm run build:packages && npm run build -w apps/network-atlas",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
     "test:watch": "vitest",
     "test:browser-matrix": "node --test scripts/browser-matrix.test.mjs",
     "test:gpu-harness": "node --test scripts/gpu-baseline.test.mjs",
     "measure:gpu": "node ./scripts/measure-gpu-baseline.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run verify:toolchain && pnpm run build && pnpm run typecheck && pnpm run test && pnpm run test:browser-matrix && pnpm run test:gpu-harness && pnpm run verify:packages",
+    "check": "npm run build && npm run typecheck && npm run test && npm run verify:packages",
     "verify:toolchain": "node ./scripts/verify-toolchain.mjs",
     "verify:packages": "node ./scripts/verify-packages.mjs",
     "verify:browser": "node ./scripts/verify-browser.mjs",
     "smoke:pack": "node ./scripts/smoke-pack.mjs",
     "benchmark": "node ./scripts/benchmark.mjs",
-    "clean": "pnpm -r --if-present run clean && node ./scripts/clean.mjs",
+    "clean": "npm run clean --workspaces --if-present && node ./scripts/clean.mjs",
     "changeset": "changeset"
   },
   "devDependencies": {

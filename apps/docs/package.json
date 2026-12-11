@@ -1,0 +1,35 @@
+{
+  "name": "@orbit-map/docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3001",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist',{recursive:true,force:true}))\""
+  },
+  "dependencies": {
+    "@orbit-map/controls": "workspace:*",
+    "@orbit-map/core": "workspace:*",
+    "@orbit-map/data": "workspace:*",
+    "@orbit-map/elements": "workspace:*",
+    "@orbit-map/export": "workspace:*",
+    "@orbit-map/geo": "workspace:*",
+    "@orbit-map/layers": "workspace:*",
+    "@orbit-map/network": "workspace:*",
+    "@orbit-map/react": "workspace:*",
+    "@orbit-map/renderer-three": "workspace:*",
+    "@orbit-map/themes": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
