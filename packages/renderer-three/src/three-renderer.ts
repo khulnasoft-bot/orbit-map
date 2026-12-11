@@ -323,6 +323,7 @@ export class ThreeRendererAdapter implements RendererAdapter<Object3D> {
       if (this.mounted && this.animationFrame === 0) {
         this.scheduleRender();
       }
+      this.emitEvent?.('ready', { status: 'ready' });
     };
 
     const onControlsChange = () => {

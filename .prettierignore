@@ -2,3 +2,5 @@
 **/node_modules/**
 .turbo/
 pnpm-lock.yaml
+package-lock.json
+bun.lock

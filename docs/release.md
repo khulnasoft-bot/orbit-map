@@ -9,3 +9,14 @@
 7. Tag the release and update the changelog.
 
 Do not publish until the OrbitMap name, npm scope, repository URL, maintainers, and security contact are confirmed.
+
+## Registry availability & dry-run check (`2026-12-11`)
+
+- **Registry availability**: Running `npm view <pkg> version` against `https://registry.npmjs.org/` returned `E404 Not Found` for `orbit-map` and all 11 `@orbit-map/*` workspace packages (`core`, `geo`, `themes`, `data`, `export`, `controls`, `layers`, `renderer-three`, `network`, `react`, `elements`), indicating the names are currently unclaimed in the public npm registry.
+- **Publish dry-run**: `for pkg in packages/*; do npm publish --dry-run -w "$pkg"; done` passed cleanly across all 11 publishable packages.
+
+## Remaining manual / external steps before `0.1.0` publish
+
+1. Complete legal/trademark clearance for the `OrbitMap` name (`P0-01`).
+2. Register the `@orbit-map` npm organization/scope and configure GitHub repository owner URL, `repository`/`bugs`/`homepage` fields across `package.json` files, and the private security contact in `SECURITY.md` (`P0-02`, `S-07`).
+3. Configure `NPM_TOKEN` and GitHub OIDC trusted publishing in repository settings for `.github/workflows/release.yml`, then run Changesets release (`P8-05`).

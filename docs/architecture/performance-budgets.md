@@ -19,3 +19,11 @@ Measured via `npm run benchmark` (`scripts/benchmark.mjs`) on Node.js `v22.23.5`
 | Small (`1,000`)   | `4.52 ms`           | `1,000`        | `65.17 ms`        | `32,000`     | `0`                            |
 | Medium (`10,000`) | `9.05 ms`           | `10,000`       | `239.27 ms`       | `320,000`    | `0`                            |
 | Large (`100,000`) | `28.23 ms`          | `100,000`      | `1803.63 ms`      | `3,200,000`  | `0`                            |
+
+## Recorded browser WebGL baseline (headless Chromium + SwiftShader)
+
+Measured in headless Chromium (`playwright-cli`) against `apps/network-atlas` (`orbit-map.synthetic-network`, 6 nodes + 5 connections), viewport `1280x800`, `DPR=1`, `standard` quality profile, `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` CPU software WebGL 2 rasterizer:
+
+- Sample window: 59 `requestAnimationFrame` intervals
+- Frame time: `avg 114.12 ms`, `p50 116.70 ms`, `p95 133.40 ms` (`~8.8 FPS` under software SwiftShader rasterization; hardware GPU FPS on physical devices remains to be measured)
+- JS heap used (`performance.memory`): `40.15 MB`

@@ -577,8 +577,20 @@ input:focus-visible {
 .theme-light .top-status,
 .theme-light .legend-row,
 .theme-light .details-meta,
-.theme-light .latency-kpi {
-  color: #486581;
+.theme-light .latency-kpi,
+.theme-light .tiny-muted,
+.theme-light .dataset-card p {
+  color: #334e68;
+}
+.theme-light .tour-card,
+.theme-light .dataset-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(16, 42, 67, 0.16);
+}
+.theme-light .synthetic-pill {
+  color: #047857;
+  border-color: rgba(4, 120, 87, 0.35);
+  background: rgba(16, 185, 129, 0.1);
 }
 .theme-light .latency-tooltip {
   background: #ffffff;
@@ -605,6 +617,22 @@ input:focus-visible {
   }
 }
 @media (max-width: 560px) {
+  .topbar {
+    height: auto;
+    min-height: 54px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .brand-subtitle {
+    display: none;
+  }
+  .reset-button {
+    padding: 5px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
   .mobile-menu-toggle {
     display: inline-flex;
     align-items: center;

@@ -212,6 +212,8 @@ describe('ThreeRendererAdapter', () => {
 
     dispatchCanvasEvent(renderer.domElement, 'webglcontextrestored');
     expect(env.requestAnimationFrame).toHaveBeenCalledTimes(2);
+    expect(events).toHaveLength(2);
+    expect(events[1]!.name).toBe('ready');
 
     adapter.destroy();
     adapter.destroy();

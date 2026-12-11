@@ -51,6 +51,7 @@ export function App() {
   const atmosphereRef = useRef(true);
   const autoRotateRef = useRef(false);
   const themeRef = useRef<'dark' | 'light'>('dark');
+  const manifestKindRef = useRef(demoManifest.dataKind);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -95,6 +96,10 @@ export function App() {
         session.map.on('error', ({ error }) => {
           setStatus(error.message);
           setAnnouncement(error.message);
+        });
+        session.map.on('ready', () => {
+          setStatus(`Ready · ${manifestKindRef.current} topology`);
+          setAnnouncement('WebGL rendering context restored');
         });
 
         if (cancelled) {
@@ -259,6 +264,7 @@ export function App() {
     setSelectedFeatureId(null);
     setDataset(nextDataset);
     setManifest(nextManifest);
+    manifestKindRef.current = nextManifest.dataKind;
     setImportError(null);
     setStatus(`Ready · ${nextManifest.dataKind} topology`);
 

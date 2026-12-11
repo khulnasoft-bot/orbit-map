@@ -4,12 +4,12 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 
 ## P0 — Foundation
 
-- [ ] P0-01 Confirm project/package naming and registry availability.
+- [-] P0-01 Confirm project/package naming and registry availability (`npm view` on `registry.npmjs.org` returned `E404 Not Found` for `orbit-map` and all 11 `@orbit-map/*` packages on `2026-12-11`; npm org registration and trademark clearance remain manual).
 - [ ] P0-02 Confirm repository owner, URL, license, and release contact.
-- [-] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (migrated to npm workspaces in `package.json` and `.github/workflows/*.yml`; `package-lock.json` is not yet committed).
+- [-] P0-03 Install pinned Node/package-manager toolchain and commit lockfile (migrated to npm workspaces in `package.json` and `.github/workflows/*.yml`; `package-lock.json` generated and verified at `lockfileVersion: 3` with 273 packages; Node `>=22.12.0` pinned in `package.json`).
 - [x] P0-04 Install dependencies and verify clean workspace install (verified via `install_applet_dependencies` across all 12 workspaces).
 - [x] P0-05 Verify every package builds from a clean checkout (verified via `npm run build` / `compile_applet` building all 11 packages in topological order plus `apps/network-atlas`).
-- [-] P0-06 Add CI matrix for supported Node LTS/browser targets (`.github/workflows/ci.yml` runs a Node `[22, 24]` LTS matrix executing `format:check`, `typecheck`, `test`, `build`, `verify:packages`, and `smoke:pack`; Playwright browser CI matrix pending).
+- [-] P0-06 Add CI matrix for supported Node LTS/browser targets (`.github/workflows/ci.yml` defines a Node `[22, 24]` LTS `quality` matrix using `npm ci` and a `browser-e2e` matrix covering `ubuntu-latest` Chromium, `ubuntu-latest` Firefox, and `macos-latest` WebKit; local verification ran Chromium while Firefox & WebKit execute in CI runners).
 - [x] P0-07 Add Changesets release workflow and npm provenance configuration (`.changeset/config.json` and `.github/workflows/release.yml` configured with npm workspaces and `NPM_CONFIG_PROVENANCE=true`).
 
 ## P1 — Geospatial foundation
@@ -29,7 +29,7 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] P2-03 Add renderer capability detection and descriptive WebGL failure (`ThreeRendererAdapter.capabilities` and actionable WebGL error verified in `packages/renderer-three/src/three-renderer.test.ts`).
 - [x] P2-04 Add context-lost/context-restored handling (`webglcontextlost` / `webglcontextrestored` pause/recovery, error emission, and listener cleanup verified in `packages/renderer-three/src/three-renderer.test.ts`; live Safari/WebKit browser check tracked under `P7-06`).
 - [x] P2-05 Add camera state API and deterministic camera tests (`CameraController` + `computeFitPose` implemented across `@orbit-map/controls` and `@orbit-map/renderer-three`; deterministic tests pass in `packages/controls/src/index.test.ts`).
-- [-] P2-06 Add visual regression baseline for the globe (deterministic Three.js camera NDC landmark & backface hemisphere projection baseline verified in `packages/renderer-three/src/projection-baseline.test.ts`; browser pixel PNG screenshot baseline pending Playwright).
+- [x] P2-06 Add visual regression baseline for the globe (deterministic Three.js NDC projection tests in `projection-baseline.test.ts` plus committed golden PNG `tests/visual-baseline/globe-canvas-980x734.png` and automated RGBA pixel-diff check in `scripts/verify-browser.mjs` passing at `0.00%` diff).
 
 ## P3 — Layer system
 
@@ -65,16 +65,16 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] P6-03 Add theme/effects controls and legend (dark/light theme, atmosphere, auto-rotate toggles, and feature legend implemented).
 - [x] P6-04 Add guided tour and camera bookmarks (tour stops, Prev/Play-Pause/Next controls, and smooth fly-to implemented in `apps/network-atlas/src/App.tsx`).
 - [x] P6-05 Add data import, export and source attribution UI (local `.json`/`.geojson` import with 5 MiB guard, PNG export via `@orbit-map/export`, restore demo, and provenance card implemented).
-- [-] P6-06 Add responsive/mobile interaction behavior (CSS breakpoints, collapsible mobile controls drawer toggle, and `touch-action: none` canvas handling implemented in `apps/network-atlas`; physical mobile device browser verification pending).
+- [-] P6-06 Add responsive/mobile interaction behavior (CSS breakpoints, wrapping mobile topbar, collapsible mobile controls drawer toggle, `touch-action: none` canvas handling, and `390x844` zero-overflow Playwright verification passing; physical mobile touch hardware check pending).
 
 ## P7 — Performance and reliability
 
 - [x] P7-01 Create repeatable 1k/10k/100k feature benchmark fixtures (`generateSyntheticPointFeatures` / `generateSyntheticArcFeatures` and `scripts/benchmark.mjs` verified).
-- [-] P7-02 Record baseline FPS, CPU, memory and GPU resource counts (Node.js CPU buffer-generation timings and zero-retention counts recorded in `docs/architecture/performance-budgets.md`; browser GPU FPS capture pending).
+- [-] P7-02 Record baseline FPS, CPU, memory and GPU resource counts (Node.js CPU timings, zero-retention counts, and headless Chromium/SwiftShader `p50`/`p95`/heap baseline recorded in `docs/architecture/performance-budgets.md`; hardware GPU FPS capture pending).
 - [x] P7-03 Add LOD, geometry simplification and spatial filtering (`simplifyPositions`, `filterVisiblePositions`, `computeGeoBounds`, `selectLodForDistance` / `DEFAULT_LOD_LEVELS`, `PathsLayer` `simplifyToleranceDegrees`, `PointsLayer`/`PathsLayer` `visibleFromPosition` hemisphere culling preserving `getOriginalData()`, `CameraController.subscribe`, `NetworkLayer.applyLodForDistance`, and reactive camera LOD in `apps/network-atlas` verified across unit tests).
 - [x] P7-04 Move expensive parsing/geometry work to workers (`parseGeoJSONAsync` cancellable chunked parser + `handleDataWorkerMessage` worker handler verified in `packages/data/src/worker.test.ts`).
 - [x] P7-05 Test reduced-motion and low-quality profiles (`qualityProfile: 'low'` pixel ratio/antialias caps and `prefers-reduced-motion` auto-rotate/snap verified in `packages/renderer-three/src/three-renderer.test.ts`).
-- [ ] P7-06 Test Safari/WebKit and WebGL context recovery.
+- [-] P7-06 Test Safari/WebKit and WebGL context recovery (headless Chromium `WEBGL_lose_context` loss and `ready` event UI/render recovery verified via `npm run verify:browser` and `three-renderer.test.ts`; Safari/WebKit browser check requires macOS/WebKit).
 
 ## P8 — Publishing
 
@@ -82,14 +82,14 @@ Status convention: `[ ]` not started, `[-]` in progress, `[x]` verified complete
 - [x] P8-02 Add package README, keywords, provenance and export validation (`scripts/verify-packages.mjs` validates all 11 packages' ESM exports, types, `dist/` artifacts, `sideEffects`, `README.md`, and `LICENSE`).
 - [x] P8-03 Verify license files and third-party notices (root `LICENSE`, `NOTICE`, and per-package `LICENSE` files present).
 - [x] P8-04 Run pack/install smoke test for every publishable package (`npm run smoke:pack` runs `npm pack` across all 11 packages, unpacks tarballs into an isolated consumer directory, and verifies ESM imports).
-- [ ] P8-05 Publish `0.1.0` prerelease and verify consumer installation.
+- [-] P8-05 Publish `0.1.0` prerelease and verify consumer installation (`npm publish --dry-run` verified cleanly across all 11 `@orbit-map/*` packages; live registry publish requires `NPM_TOKEN` and npm org ownership).
 
 ## Workspace & build verification
 
-- [-] S-01 Install workspace dependencies and commit lockfile (dependencies installed via `install_applet_dependencies` with npm workspaces; `package-lock.json` not yet generated/committed).
+- [x] S-01 Install workspace dependencies and commit lockfile (dependencies installed across all 12 workspaces; `package-lock.json` generated at `lockfileVersion: 3`, 273 packages).
 - [x] S-02 Run `npm run format:check` (verified passing via Prettier after formatting).
 - [x] S-03 Run `npm run typecheck` (all 12 workspaces pass strict `tsc --noEmit`).
 - [x] S-04 Run `npm run test` (Vitest passes: 16 test files, 59 tests across `network-atlas`, `controls`, `core`, `data`, `geo`, `layers`, `network`, `renderer-three`).
 - [x] S-05 Run `npm run build` (all 11 packages compile to `dist/` and `apps/network-atlas` Vite production build succeeds).
-- [-] S-06 Run app and verify globe in a real browser/WebGL environment (Vite dev server starts on `0.0.0.0:3000` and serves `200 OK` with workspace source aliases; interactive WebGL/Playwright browser check pending).
+- [x] S-06 Run app and verify globe in a real browser/WebGL environment (`npm run verify:browser` passes in headless Chromium/SwiftShader with active WebGL 2 canvas, Recharts latency chart, `WEBGL_lose_context` recovery, and `390x844` mobile drawer checks).
 - [ ] S-07 Replace placeholder repository/contact metadata before public release.
